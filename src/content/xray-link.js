@@ -71,7 +71,8 @@ export class XrayLink {
           pbk: p.pbk,
           sid: p.sid,
           spx: p.spx,
-          allowInsecure: p.allowInsecure,
+          pcs: p.pcs,
+          vcn: p.vcn,
         }),
       },
     };
@@ -126,7 +127,8 @@ export class XrayLink {
           sni: j.sni,
           fp: j.fp,
           alpn: j.alpn,
-          allowInsecure: j.allowInsecure || j.verify_cert === false,
+          pcs: j.pcs,
+          vcn: j.vcn,
         }),
       },
     };
@@ -188,7 +190,9 @@ export class XrayLink {
           serverName: o.sni || host.split(',')[0] || o.address,
           ...(o.fp && {fingerprint: o.fp}),
           ...(alpn && {alpn}),
-          ...(['1', 'true', true].includes(o.allowInsecure) && {allowInsecure: true}),
+          // Xray-core 26 removed allowInsecure, use certificate pinning or name verification
+          ...(o.pcs && {pinnedPeerCertSha256: o.pcs}),
+          ...(o.vcn && {verifyPeerCertByName: o.vcn}),
         };
         break;
 

@@ -74,3 +74,10 @@ test('invalid links throw', () => {
   assert.throws(() => XrayLink.parse(`vless://${uuid}@1.2.3.4:443?security=reality`), /REALITY/);
   assert.equal(XrayLink.isXray('socks5'), false);
 });
+
+test('TLS pinning (pcs/vcn) replaces allowInsecure removed in Xray-core 26', () => {
+  const t = XrayLink.parse(`vless://${uuid}@1.2.3.4:443?security=tls&sni=a.com&allowInsecure=1&pcs=abcd&vcn=b.com`).outbound.streamSettings.tlsSettings;
+  assert.deepEqual(t, {serverName: 'a.com', pinnedPeerCertSha256: 'abcd', verifyPeerCertByName: 'b.com'});
+  const v = XrayLink.parse(vmess({add: '1.2.3.4', port: 443, id: uuid, tls: 'tls', allowInsecure: true, pcs: 'ef01'})).outbound.streamSettings.tlsSettings;
+  assert.deepEqual(v, {serverName: '1.2.3.4', pinnedPeerCertSha256: 'ef01'});
+});

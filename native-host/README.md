@@ -22,7 +22,9 @@ browser ──SOCKS5──▶ 127.0.0.1:10808 (Xray-core) ──VLESS/VMess─�
 |---|---|
 | Protocols | VLESS (incl. `flow=xtls-rprx-vision`), VMess (v2rayN JSON link) |
 | Transports | `tcp`/`raw` (incl. HTTP header), `ws`, `grpc`, `httpupgrade`, `xhttp`/`splithttp`, `kcp`, `h2`/`http` |
-| Security | `none`, `tls` (`sni`, `fp`, `alpn`, `allowInsecure`), `reality` (`pbk`, `sid`, `spx`, `sni`, `fp`) |
+| Security | `none`, `tls` (`sni`, `fp`, `alpn`, `pcs` → `pinnedPeerCertSha256`, `vcn` → `verifyPeerCertByName`), `reality` (`pbk`, `sid`, `spx`, `sni`, `fp`) |
+
+`allowInsecure` in links is ignored: Xray-core 26 removed it in favour of `pcs`/`vcn`.
 
 ## Install
 
