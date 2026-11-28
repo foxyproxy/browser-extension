@@ -68,6 +68,9 @@
   "city": { "message": "شهر" },
   "country": { "message": "کشور" },
   "proxyDNS": { "message": "پیشکار ساناد (فقط ساکس۵)" },
+  "shareLink": { "message": "پیوند اشتراک" },
+  "xrayPermission": { "message": "برای VLESS/VMess مجوز اختیاری «ارتباط با برنامه‌های بومی همکار» لازم است. برای اعطای آن، پیوند اشتراک را دوباره در گزینه‌ها وارد کنید." },
+  "xrayHostError": { "message": "VLESS/VMess: میزبان بومی Xray فاکسی‌پراکسی در دسترس نیست. آن را از پوشهٔ native-host در مخزن کد نصب کنید." },
   "pacUrlError": { "message": "نشانی PAC برای گونهٔ PAC مشخص نشده" },
   "hostnamePortError": { "message": "نام میزبان یا درگاه مشخص نشده" },
 

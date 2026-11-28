@@ -15,7 +15,7 @@
         "properties": {
           "active": {"type": "boolean"},
           "title": {"type": "string"},
-          "type": {"type": "string", "enum": ["http", "https", "socks4", "socks5", "pac", "direct"]},
+          "type": {"type": "string", "enum": ["http", "https", "socks4", "socks5", "vless", "vmess", "pac", "direct"]},
           "hostname": {"type": "string", "format": "hostname"},
           "port": {"type": "string", "pattern": "^\\d*$"},
           "username": {"type": "string"},
@@ -26,6 +26,7 @@
           "pac": {"type": "string"},
           "pacString": {"type": "string"},
           "proxyDNS": {"type": "boolean"},
+          "uri": {"type": "string"},
           "include": {
             "type": "array",
             "id": "include",

@@ -26,6 +26,8 @@ import {Pattern} from './pattern.js';
 import {Action} from './action.js';
 import {Commands} from './commands.js';
 import {Menus} from './menus.js';
+import {Xray} from './xray.js';
+import {XrayLink} from './xray-link.js';
 
 export class Proxy {
 
@@ -96,6 +98,9 @@ export class Proxy {
         pref.mode = pxy.type === 'pac' ? pxy.pac : `${pxy.hostname}:${pxy.port}`;
         break;
     }
+
+    // --- start/stop local Xray-core for VLESS/VMess
+    Xray.sync(pref);
 
     App.firefox ? Firefox.set(pref, conf) : Chrome.set(pref);
     Action.set(pref);
@@ -286,7 +291,8 @@ class Chrome {
   static getSingleProxyRule(pref, pxy) {
     return {
       singleProxy: {
-        scheme: pxy.type,
+        // VLESS/VMess are served by local Xray-core as SOCKS5
+        scheme: XrayLink.isXray(pxy.type) ? 'socks5' : pxy.type,
         host: pxy.hostname,
         // must be number, prepare for augmented port
         port: parseInt(pxy.port),
@@ -304,6 +310,12 @@ class Chrome {
       // chrome PAC doesn't support HTTP
       case 'http':
         type = 'PROXY';
+        break;
+
+      // VLESS/VMess are served by local Xray-core as SOCKS5
+      case 'vless':
+      case 'vmess':
+        type = 'SOCKS5';
         break;
 
       default:

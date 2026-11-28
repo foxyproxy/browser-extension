@@ -261,6 +261,8 @@
                   <option value="socks4">SOCKS4</option>
                   <option value="socks5">SOCKS5</option>
                   <option value="quic">QUIC</option>
+                  <option value="vless">VLESS (Xray)</option>
+                  <option value="vmess">VMess (Xray)</option>
                   <option value="pac" data-flag="🌎">PAC</option>
                   <option value="direct" data-hostname="DIRECT" data-flag="⮕">DIRECT</option>
                 </optgroup>
@@ -569,6 +571,9 @@
 
               <label class="firefox" data-i18n="proxyDNS"></label>
               <input type="checkbox" class="toggle firefox" data-id="proxyDNS" checked>
+
+              <label data-type="xray" data-i18n="shareLink"></label>
+              <input type="text" data-id="uri" data-type="xray" spellcheck="false" placeholder="vless://… vmess://…">
 
 
             </div>

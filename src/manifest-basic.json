@@ -53,6 +53,7 @@
 
   "optional_permissions": [
     "browsingData",
+    "nativeMessaging",
     "privacy"
   ],
 

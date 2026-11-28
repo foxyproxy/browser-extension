@@ -76,6 +76,9 @@
   "color": { "message": "Color" },
   "random": { "message": "Random" },
   "proxyDNS": { "message": "Proxy DNS" },
+  "shareLink": { "message": "Share link" },
+  "xrayPermission": { "message": "VLESS/VMess requires the optional “Communicate with cooperating native applications” permission. Re-enter the share link in Options to grant it." },
+  "xrayHostError": { "message": "VLESS/VMess: the FoxyProxy Xray native host is not available. Install it from native-host/ in the source repository." },
 
   "hostname": { "message": "Hostname" },
   "port": { "message": "Port" },

@@ -9,6 +9,7 @@ import {Tester} from './tester.js';
 import {Log} from './log.js';
 import {CustomValidity} from './custom-validity.js';
 import {Nav} from './nav.js';
+import {XrayLink} from './xray-link.js';
 
 export class Proxies {
 
@@ -67,7 +68,7 @@ export class Proxies {
 
     // proxy data
     const [title, hostname, type, port, cc, username, city, passwordSpan,
-      colorSpan, pacSpan, proxyDNS] = [...proxyBox.children].filter((e, i) => i % 2);
+      colorSpan, pacSpan, proxyDNS, uri] = [...proxyBox.children].filter((e, i) => i % 2);
     title.addEventListener('change', e => sumTitle.textContent = e.target.value);
 
     const [pac, storeLocallyLabel, view] = pacSpan.children;
@@ -75,6 +76,13 @@ export class Proxies {
     type.addEventListener('change', e => {
       // use for show/hide elements
       pxy.dataset.type = e.target.value;
+
+      // VLESS/VMess: local Xray-core SOCKS5 endpoint
+      if (XrayLink.isXray(e.target.value)) {
+        this.requestNativeMessaging();
+        this.isLoopback(hostname.value.trim()) || (hostname.value = '127.0.0.1');
+        port.value ||= this.getFreePort();
+      }
 
       const elem = e.target.selectedOptions[0];
       const data = elem.dataset;
@@ -115,6 +123,29 @@ export class Proxies {
       type.value = 'pac';
       title.value ||= 'PAC';
       sumTitle.textContent ||= 'PAC';
+    });
+
+    // --- VLESS/VMess share link
+    uri.addEventListener('change', e => {
+      CustomValidity.clear(uri);
+      if (!e.target.value.trim()) { return; }
+
+      let link;
+      try {
+        link = XrayLink.parse(e.target.value);
+      }
+      catch (error) {
+        CustomValidity.set(uri, error.message);
+        return;
+      }
+
+      this.requestNativeMessaging();
+      type.value = link.protocol;
+      pxy.dataset.type = link.protocol;
+      this.isLoopback(hostname.value.trim()) || (hostname.value = '127.0.0.1');
+      port.value ||= this.getFreePort();
+      title.value ||= link.remark || `${link.address}:${link.port}`;
+      sumTitle.textContent = title.value;
     });
 
     // ---patterns
@@ -166,6 +197,7 @@ export class Proxies {
     view.addEventListener('click', () => PAC.view(pac.value.trim()));
 
     proxyDNS.checked = item.proxyDNS;
+    uri.value = item.uri || '';
 
     // --- patterns
     patternBox.dataset.host = `${item.hostname}:${item.port}`;
@@ -281,6 +313,7 @@ export class Proxies {
       pac: '',
       pacString: '',
       proxyDNS: true,
+      uri: '',
       include: [],
       exclude: [],
       tabProxy: [],
@@ -291,7 +324,7 @@ export class Proxies {
       Object.hasOwn(obj, i.dataset.id) && (obj[i.dataset.id] = i.type === 'checkbox' ? i.checked : i.value.trim());
     });
 
-    // --- check type: http | https | socks4 | socks5 | quic | pac | direct
+    // --- check type: http | https | socks4 | socks5 | quic | vless | vmess | pac | direct
     switch (true) {
       // DIRECT
       case obj.type === 'direct':
@@ -309,6 +342,40 @@ export class Proxies {
         const {hostname, port} = URL.parse(obj.pac) || {};
         hostname && (obj.hostname ||= hostname);
         port && (obj.port ||= port);
+        break;
+
+      // VLESS/VMess: local Xray-core SOCKS5 inbound on hostname:port
+      case XrayLink.isXray(obj.type):
+        const uri = elem.querySelector('[data-id="uri"]');
+        CustomValidity.clear(uri);
+        if (!obj.uri) {
+          this.setRequired(elem, 'uri');
+          return;
+        }
+
+        try {
+          obj.type = XrayLink.parse(obj.uri).protocol;
+        }
+        catch (error) {
+          elem.open = true;
+          CustomValidity.set(uri, error.message);
+          return;
+        }
+
+        obj.hostname ||= '127.0.0.1';
+        // Xray-core SOCKS5 inbound must listen on loopback
+        if (!this.isLoopback(obj.hostname)) {
+          const hostname = elem.querySelector('[data-id="hostname"]');
+          elem.open = true;
+          CustomValidity.set(hostname, '127.0.0.1');
+          hostname.addEventListener('input', () => CustomValidity.clear(hostname), {once: true});
+          return;
+        }
+
+        if (!obj.port) {
+          this.setRequired(elem, 'port');
+          return;
+        }
         break;
 
       // http | https | socks4 | socks5 | quic
@@ -367,6 +434,23 @@ export class Proxies {
     }
 
     return obj;
+  }
+
+  // nativeMessaging is optional, request needs a user action
+  static requestNativeMessaging() {
+    browser.permissions.request({permissions: ['nativeMessaging']}).catch(() => {});
+  }
+
+  static isLoopback(host) {
+    return ['127.0.0.1', 'localhost', '::1', '[::1]'].includes(host);
+  }
+
+  // first unused local port for a new VLESS/VMess entry
+  static getFreePort() {
+    const used = [...this.proxyDiv.querySelectorAll('[data-id="port"]')].map(i => i.value.trim());
+    let port = 10808;
+    while (used.includes(`${port}`)) { port++; }
+    return `${port}`;
   }
 
   static setRequired(parent, id) {

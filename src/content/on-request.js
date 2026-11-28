@@ -18,6 +18,7 @@
 // it can not catch domains set by user to 127.0.0.1 in the hosts file
 
 import {App} from './app.js';
+import {XrayLink} from './xray-link.js';
 import {Pattern} from './pattern.js';
 import {Location} from './location.js';
 
@@ -181,7 +182,9 @@ export class OnRequest {
 
   static processProxy(e, proxy) {
     this.setAction(e, proxy);
-    const {type, hostname: host, port, username, password, proxyDNS} = proxy || {};
+    let {type, hostname: host, port, username, password, proxyDNS} = proxy || {};
+    // VLESS/VMess are served by local Xray-core as SOCKS5, resolve DNS remotely
+    XrayLink.isXray(type) && ([type, proxyDNS] = ['socks5', true]);
     if (!type || type === 'direct') { return {type: 'direct'}; }
 
     const auth = username && password && type.startsWith('http');

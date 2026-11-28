@@ -44,6 +44,24 @@ details.proxy {
     }
   }
 
+  /* VLESS/VMess: local Xray-core SOCKS5, no proxy authentication */
+  &:is([data-type="vless"], [data-type="vmess"]) {
+    [data-i18n="username"], [data-id="username"],
+    [data-i18n="password"], .password {
+      opacity: 0.3;
+      pointer-events: none;
+      user-select: none;
+    }
+  }
+
+  &:not([data-type="vless"], [data-type="vmess"]) {
+    [data-type="xray"] {
+      opacity: 0.3;
+      pointer-events: none;
+      user-select: none;
+    }
+  }
+
   &:not([data-type^="socks"]) {
     [data-i18n="proxyDNS"], [data-id="proxyDNS"] {
       opacity: 0.3;

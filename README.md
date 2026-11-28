@@ -26,8 +26,12 @@ Source code for [older versions](https://github.com/foxyproxy/firefox-extension)
 
 - **Clear recent browsing history, cookies, and related data**: Used for "Delete Browsing Data" button to delete cookies, indexedDB, and localStorage, only if requested by the user
 - **Read and modify privacy settings**: Used for Limit/Toggle WebRTC, only if requested by the user
+- **Communicate with cooperating native applications**: Used for VLESS/VMess proxies, to start/stop a local [Xray-core](https://github.com/XTLS/Xray-core) through the optional [native host](native-host/README.md), only if requested by the user
 - **Access your data for all websites**: Used to set proxies and provide authentication (core function of the extension)
 
+### VLESS & VMess
+
+Browser proxy APIs do not support VLESS or VMess, so these proxy types run through a local Xray-core SOCKS5 endpoint started by an optional native messaging host. See [native-host/README.md](native-host/README.md) to install it.
 
 ### Remote Code
 No remote code is used in this extension.
