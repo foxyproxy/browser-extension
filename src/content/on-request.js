@@ -41,9 +41,17 @@ export class OnRequest {
     this.tabProxyPattern = {};
     // incognito/container proxy
     this.container = {};
+    // keys used for cache
+    this.defaultKeys = ['mode', 'proxy', 'data', 'passthrough', 'net',
+      'tabProxy', 'tabProxyPattern', 'container'];
 
     // --- Firefox only
     if (browser.proxy.onRequest) {
+      // get synchronous localStorage (5MB max) cache for browser start-up
+      let cache = localStorage.getItem('cache');
+      cache &&= JSON.parse(cache);
+      cache && this.defaultKeys.forEach(i => cache[i] && (this[i] = cache[i]));
+
       browser.proxy.onRequest.addListener(e => this.process(e), {urls: ['<all_urls>']});
       // check Tab for tab proxy
       browser.tabs.onUpdated.addListener((...e) => this.onUpdated(...e));
@@ -101,6 +109,11 @@ export class OnRequest {
       this.tabProxy = i.tabProxy || {};
       this.tabProxyPattern = i.tabProxyPattern || {};
     });
+
+    // set synchronous localStorage (5MB max) cache for browser start-up
+    const cache = {};
+    this.defaultKeys.forEach(i => cache[i] = this[i]);
+    localStorage.setItem('cache', JSON.stringify(cache));
   }
 
   static process(e) {
