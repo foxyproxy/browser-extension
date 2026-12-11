@@ -18,7 +18,7 @@ class BrowsingData {
     browser.browsingData.remove({}, {
       cookies: true,
       indexedDB: true,
-      localStorage: true
+      localStorage: true,
     })
    .catch(e => App.notify(`${browser.i18n.getMessage('deleteBrowsingData')}: ${e}`));
  }

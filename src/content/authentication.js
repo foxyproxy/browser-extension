@@ -3,10 +3,19 @@
 
 export class Authentication {
 
+  // Firefox only, Chrome's background service worker doesn't support localStorage
+  static hasLocalStorage = typeof localStorage !== 'undefined';
+
   static {
     this.data = {};
     // prevent bad authentication loop
     this.pending = {};
+
+    if (this.hasLocalStorage) {
+      // get synchronous localStorage (5MB max) cache for browser start-up
+      this.data = JSON.parse(localStorage.getItem('authentication')) || {};
+    }
+
     // webRequest.onAuthRequired is only called for HTTP and HTTPS/TLS proxy servers
     const urls = ['<all_urls>'];
     browser.webRequest.onAuthRequired.addListener(e => this.process(e), {urls}, ['blocking']);
@@ -22,6 +31,11 @@ export class Authentication {
       hostname && port && username && password &&
         (this.data[`${hostname}:${port}`] = {username, password});
     });
+
+    if (this.hasLocalStorage) {
+      // set synchronous localStorage (5MB max) cache for browser start-up
+      localStorage.setItem('authentication', JSON.stringify(this.data));
+    }
   }
 
   static process(e) {

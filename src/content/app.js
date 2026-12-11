@@ -2,6 +2,8 @@
 // Promise based 'browser' namespace is used to avoid conflict
 // Firefox 'chrome' API: MV2 callback | MV3 promise
 // Firefox/Edge: browser namespace | Chrome/Opera: chrome namespace
+// https://developer.chrome.com/docs/extensions/develop/concepts/browser-namespace
+// Chrome supports browser namespace from Chrome 144
 globalThis.browser ??= chrome;
 
 // ---------- default preferences --------------------------
@@ -53,7 +55,7 @@ export class App {
       type: 'basic',
       iconUrl: '/image/icon48.png',
       title,
-      message
+      message,
     });
   }
 

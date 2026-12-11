@@ -137,14 +137,14 @@ export class Log {
       type: 'wildcard',
       title,
       pattern: `://${i}/`,
-      active: true
+      active: true,
     }));
 
     Popup.hide();
     Nav.get('proxies');
 
     const ev = new CustomEvent('importPatternCustom', {
-      detail: {host, data}
+      detail: {host, data},
     });
     window.dispatchEvent(ev);
   }

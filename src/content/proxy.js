@@ -291,7 +291,7 @@ class Chrome {
         // must be number, prepare for augmented port
         port: parseInt(pxy.port),
       },
-      bypassList: pref.passthrough ? pref.passthrough.split(/[\s,;]+/) : []
+      bypassList: pref.passthrough ? pref.passthrough.split(/[\s,;]+/) : [],
     };
   }
 
@@ -323,7 +323,7 @@ class Chrome {
       return {
         str: this.getProxyString(item),
         include: item.include.filter(i => i.active).map(i => Pattern.get(i.pattern, i.type)),
-        exclude: item.exclude.filter(i => i.active).map(i => Pattern.get(i.pattern, i.type))
+        exclude: item.exclude.filter(i => i.active).map(i => Pattern.get(i.pattern, i.type)),
       };
     });
 

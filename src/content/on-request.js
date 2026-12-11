@@ -27,7 +27,7 @@ export class OnRequest {
   static {
     // --- default values
     this.mode = 'disable';
-    // used for Single Proxy
+    // used for single Proxy
     this.proxy = {};
     // used for Proxy by Pattern
     this.data = [];
@@ -35,22 +35,22 @@ export class OnRequest {
     this.passthrough = [];
     // [start, end] strings
     this.net = [];
+    // incognito/container proxy
+    this.container = {};
+
     // tab proxy, will be lost in MV3 background unloading
     this.tabProxy = {};
     // tab proxy by pattern (separate from tab proxy)
     this.tabProxyPattern = {};
-    // incognito/container proxy
-    this.container = {};
-    // keys used for cache
-    this.defaultKeys = ['mode', 'proxy', 'data', 'passthrough', 'net',
-      'tabProxy', 'tabProxyPattern', 'container'];
+
+    // cache keys, tabProxy & tabProxyPattern are not relevant at start-up
+    this.cacheKeys = ['mode', 'proxy', 'data', 'passthrough', 'net', 'container'];
 
     // --- Firefox only
     if (browser.proxy.onRequest) {
       // get synchronous localStorage (5MB max) cache for browser start-up
-      let cache = localStorage.getItem('cache');
-      cache &&= JSON.parse(cache);
-      cache && this.defaultKeys.forEach(i => cache[i] && (this[i] = cache[i]));
+      const cache = JSON.parse(localStorage.getItem('onRequest'));
+      cache && this.cacheKeys.forEach(i => cache[i] && (this[i] = cache[i]));
 
       browser.proxy.onRequest.addListener(e => this.process(e), {urls: ['<all_urls>']});
       // check Tab for tab proxy
@@ -112,8 +112,8 @@ export class OnRequest {
 
     // set synchronous localStorage (5MB max) cache for browser start-up
     const cache = {};
-    this.defaultKeys.forEach(i => cache[i] = this[i]);
-    localStorage.setItem('cache', JSON.stringify(cache));
+    this.cacheKeys.forEach(i => cache[i] = this[i]);
+    localStorage.setItem('onRequest', JSON.stringify(cache));
   }
 
   static process(e) {

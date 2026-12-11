@@ -69,7 +69,7 @@ class ProxyTest {
         type: 'wildcard',
         title: 'test',
         pattern: new URL(this.server).hostname,
-        active: true
+        active: true,
       },
     ];
     pref.mode = 'pattern';

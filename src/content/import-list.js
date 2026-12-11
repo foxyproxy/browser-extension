@@ -98,7 +98,7 @@ class ImportList {
       http: '80',
       https: '443',
       ws: '80',
-      wss: '443'
+      wss: '443',
     };
     !pram.port && defaultPort[type] && (pram.port = defaultPort[type]);
 

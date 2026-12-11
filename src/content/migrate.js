@@ -149,7 +149,7 @@ export class Migrate {
           pattern: p.url,
           title: p.name || '',
           // uses wildcard | regexp  -> change to regex
-          type: p.type === 'wildcard' ? 'wildcard' : 'regex'
+          type: p.type === 'wildcard' ? 'wildcard' : 'regex',
         };
 
         // Validate RegExp, deactivate on error
@@ -172,7 +172,7 @@ export class Migrate {
       2: 'https',   // PROXY_TYPE_HTTPS
       3: 'socks5',  // PROXY_TYPE_SOCKS5
       4: 'socks4',  // PROXY_TYPE_SOCKS4
-      5: 'direct'   // PROXY_TYPE_NONE
+      5: 'direct',  // PROXY_TYPE_NONE
     };
 
     // new database format
@@ -241,7 +241,7 @@ export class Migrate {
 
       const patternSet = {
         1: 'wildcard',
-        2: 'regex'
+        2: 'regex',
       };
       // process include/exclude
       [...pxy.include, ...pxy.exclude].forEach(i => {
@@ -280,7 +280,7 @@ export class Migrate {
       // all | http | https
       1: '*://',
       2: 'http://',
-      4: 'https://'
+      4: 'https://',
     };
 
     return protocolSet[protocol] + (pat.startsWith('.') ? '*' : '') + pat + '/';
@@ -291,7 +291,7 @@ export class Migrate {
       // all | http | https
       1: '.+://',
       2: 'http://',
-      4: 'https://'
+      4: 'https://',
     };
 
     // remove start assertion

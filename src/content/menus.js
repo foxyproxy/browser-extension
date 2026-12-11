@@ -74,7 +74,7 @@ export class Menus {
       this.contextMenus.push({
         parentId,
         id: parentId + index,
-        title: Flag.get(i.cc) + ' ' + (i.title || `${i.hostname}:${i.port}`)
+        title: Flag.get(i.cc) + ' ' + (i.title || `${i.hostname}:${i.port}`),
       })
     );
   }
@@ -106,7 +106,7 @@ export class Menus {
 
       case 'openLinkTabProxy':
         tab = await browser.tabs.create({});
-        await this.callback({update: 'setTabProxy', proxy, tab});
+        this.callback({update: 'setTabProxy', proxy, tab});
         browser.tabs.update(tab.id, {url: info.linkUrl});
         break;
     }

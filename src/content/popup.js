@@ -105,8 +105,7 @@ class Popup {
     this.list.append(docFrag);
     this.list.addEventListener('click', e =>
       // fires twice (click & label -> input)
-      e.target.name === 'server' && this.processSelect(e.target.value, e)
-    );
+      e.target.name === 'server' && this.processSelect(e.target.value, e));
 
     // --- Add Hosts to select
     // used to find proxy, filter out PAC, limit to 100

@@ -34,9 +34,9 @@ export class Pattern {
     // no need to add scheme as search parameters are encoded url=https%3A%2F%2F
     // escape regular expression special characters, minus * ?
     return str.replace(/[.+^${}()|[\]\\]/g, '\\$&')
-              .replace(/^\*|\*$/g, '')                      // trim start/end *
-              .replaceAll('*', '.*')
-              .replaceAll('?', '.');
+      .replace(/^\*|\*$/g, '')                              // trim start/end *
+      .replaceAll('*', '.*')
+      .replaceAll('?', '.');
   }
 
   // convert match pattern to regex string
@@ -46,9 +46,9 @@ export class Pattern {
 
     // escape regular expression special characters, minus *
     str = str.replace(/[.+?^${}()|[\]\\]/g, '\\$&')
-              .replace('*://', '[^:]+://')                  // convert * scheme
-              .replace('://*\\.', '://(.+\\.)?')            // match domains & subdomains
-              .replaceAll('*', '.*');
+      .replace('*://', '[^:]+://')                          // convert * scheme
+      .replace('://*\\.', '://(.+\\.)?')                    // match domains & subdomains
+      .replaceAll('*', '.*');
 
     // match pattern matches the whole URL
     return '^' + str + '$';
@@ -116,7 +116,7 @@ export class Pattern {
 
       // --- pattern
       i = i.replaceAll('.', '\\.')                          // literal '.'
-            .replaceAll('*', '.*');                         // wildcard
+        .replaceAll('*', '.*');                             // wildcard
 
       // starting with '.'
       i.startsWith('\\.') && (i = '^[^:]+://.+' + i);

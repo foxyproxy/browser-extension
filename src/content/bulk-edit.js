@@ -54,24 +54,6 @@ class BulkEdit {
         this.getProxies().forEach(i => i.open = id === 'openAll');
         break;
 
-      case 'set-type':
-      case 'set-port':
-      case 'set-title':
-      case 'set-username':
-      case 'set-password':
-        let s2 = this.s2.value.trim();
-        if (!s2) { break; }
-
-        const ref = id.substring(4);
-        if (ref === 'type') {
-          s2 = s2.toLowerCase();
-          if (!['http', 'https', 'socks4', 'socks5', 'quic', 'pac', 'direct'].includes(s2)) { break; }
-        }
-
-        document.querySelectorAll(`[data-id="${ref}"]`).forEach(i =>
-          s2.startsWith('+') ? i.value += s2.substring(1) : i.value = s2);
-        break;
-
       case 'deleteProxy':
         this.deleteProxy();
         this.reset();
@@ -88,11 +70,30 @@ class BulkEdit {
         break;
 
       case 'sort-title':
-      case 'sort-hostname':
+      case 'sort-type':
       case 'sort-cc':
+      case 'sort-hostname':
+      case 'sort-port':
         this.sortProxies(id.substring(5));
         break;
 
+      case 'set-title':
+      case 'set-type':
+      case 'set-port':
+      case 'set-username':
+      case 'set-password':
+        let s2 = this.s2.value.trim();
+        if (!s2) { break; }
+
+        const ref = id.substring(4);
+        if (ref === 'type') {
+          s2 = s2.toLowerCase();
+          if (!['http', 'https', 'socks4', 'socks5', 'quic', 'pac', 'direct'].includes(s2)) { break; }
+        }
+
+        document.querySelectorAll(`[data-id="${ref}"]`).forEach(i =>
+          s2.startsWith('+') ? i.value += s2.substring(1) : i.value = s2);
+        break;
       }
 
     // --- reset
@@ -104,7 +105,8 @@ class BulkEdit {
     if (!elem.length) { return; }
 
     const div = document.querySelector('.proxy-div');
-    elem.sort((a, b) => a.value.toLowerCase().localeCompare(b.value.toLowerCase()))
+    const collator = new Intl.Collator(undefined, {numeric: true, sensitivity: 'base'});
+    elem.sort((a, b) => collator.compare(a.value, b.value))
     .forEach(i => div.appendChild(i.closest('details')));
   }
 
