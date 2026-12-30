@@ -178,28 +178,12 @@ No remote code is used in this extension.
   - Install add-on from file
     - Go to: menu -> Settings -> Advanced -> Install add-on from file
 
-## Building for Distribution on the Chrome, Edge, and Firefox web stores
+## Generating Zips
 
-### Version 9.0 and above
-- FoxyProxy Standard: remove `manifes-basic.json`
-- FoxyProxy Baisc: remove `manifes.json`, and rename `manifes-basic.json` to `manifes.json`
-- zip the contents of the `src` directory into the top of an archive.  
-  The `src/` directory should **not** be in the zip archive.
+Building for testing or distribution on the Chrome, Edge, and Firefox web stores
 
-###  Version 8.0 to 8.10: without grunt:
-
-- copy the appropriate manifest-xxx.json file to manifest.json; e.g. `mv manifest-chrome.json manifest.json`
-- zip the contents of the `src` directory into the top of an archive.  
-  The `src/` directory should **not** be in the zip archive.
-
-### Version 8.0 to 8.10: with [grunt](https://gruntjs.com/getting-started):
-
-- Install grunt locally:
-    - `npm i -D grunt-cli`
-- Run one of:
-  - `grunt --target=chrome-standard`
-  - `grunt --target=chrome-basic`
-  - `grunt --target=firefox-standard`
-  - `grunt --target=firefox-basic`
-
-The target is built in `foxyproxy-XXX-YYY.zip`; e.g. `foxyproxy-chrome-standard.zip`.
+- Download repo *(or use `git`)*
+- The script should install [zip-a-folder](https://www.npmjs.com/package/zip-a-folder) dependency
+  - To install manually: `npm i -D zip-a-folder`
+- Open a terminal in the same location as `package.json` or `cd` to it
+- Run: `npm run build`
