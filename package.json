@@ -1,8 +1,9 @@
 {
-  "name": "browser-extension",
+  "name": "helloworld",
+  "scripts": {
+    "build": "node ./build.mjs"
+  },
   "devDependencies": {
-    "grunt": "1.6.1",
-    "grunt-cli": "^1.4.3",
-    "grunt-contrib-compress": "2.0.0"
+    "zip-a-folder": "^7.4.1"
   }
 }
