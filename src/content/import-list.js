@@ -6,7 +6,8 @@ class ImportList {
 
   static {
     this.textarea = document.querySelector('.import-proxy-list textarea');
-    document.querySelector('.import-proxy-list button').addEventListener('click', () => this.process());
+    document.querySelector('.import-proxy-list button')
+      .addEventListener('click', () => this.process());
   }
 
   static process() {
@@ -16,9 +17,10 @@ class ImportList {
     const proxyDiv = document.querySelector('div.proxy-div');
     const docFrag = document.createDocumentFragment();
 
-   for (const item of this.textarea.value.split(/\n+/)) {
+   for (const i of this.textarea.value.split(/\n+/)) {
       // simple vs Extended format
-      const pxy = item.includes('://') ? this.parseExtended(item) : this.parseSimple(item);
+      const pxy = i.includes('://') ? this.parseExtended(i) :
+        this.parseSimple(i);
       if (!pxy) { return; }
 
       docFrag.append(Proxies.addProxy(pxy));
@@ -84,14 +86,16 @@ class ImportList {
     // https://bugzilla.mozilla.org/show_bug.cgi?id=1603699
     // Enable DefaultURI use for unknown schemes (fixed in Firefox 122)
     // missing hostname, port with socks protocol (#120)
-    !url.hostname && (url = new URL('http:' + str.substring(url.protocol.length)));
-
+    if (!url.hostname) {
+      url = new URL('http:' + str.substring(url.protocol.length));
+    }
     const {hostname, port, username, password} = url;
     // set to pram, can be overridden in searchParams
     const pram = {type, hostname, port, username, password};
 
     // prepare object, make parameter keys case-insensitive
-    [...url.searchParams].forEach(([key, value]) => pram[key.toLowerCase()] = value);
+    [...url.searchParams]
+      .forEach(([key, value]) => pram[key.toLowerCase()] = value);
 
     // fix missing default port
     const defaultPort = {

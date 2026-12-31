@@ -23,7 +23,8 @@ export class FS {
   static async export(dt, saveAs) {
     const data = JSON.stringify(dt, null, 2);
     const extensionName = browser.runtime.getManifest().name;
-    const filename = `${extensionName}_${new Date().toISOString().substring(0, 10)}.json`;
+    const filename =
+      `${extensionName}_${new Date().toISOString().substring(0, 10)}.json`;
     this.writeFile({data, filename, saveAs, type: 'application/json'});
   }
 
@@ -58,7 +59,7 @@ export class FS {
       // Firefox for Android raises an error if saveAs is set to true
       ...(!android && saveAs && {saveAs: true}),
     })
-    .catch(() => {});
-    // catch() to suppress error: Download canceled by the user
+      // catch() to suppress error: Download canceled by the user
+      .catch(() => {});
   }
 }

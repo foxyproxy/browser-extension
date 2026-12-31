@@ -2,7 +2,6 @@ import {App} from './app.js';
 import {FS} from './fs.js';
 import {Pattern} from './pattern.js';
 import {Flag} from './flag.js';
-import {Color} from './color.js';
 import {PAC} from './pac.js';
 import {Toggle} from './toggle.js';
 import {Tester} from './tester.js';
@@ -14,19 +13,22 @@ export class Proxies {
 
   static {
     this.proxyDiv = document.querySelector('div.proxy-div');
-    [this.proxyTemplate, this.patternTemplate] = document.querySelector('.proxy-section template').content.children;
+    [this.proxyTemplate, this.patternTemplate] =
+      document.querySelector('.proxy-section template').content.children;
 
     // firefox only, disabling Tab Proxy option in the template for chrome
-    App.firefox || (this.patternTemplate.children[1].lastElementChild.disabled = true);
+    App.firefox ||
+      (this.patternTemplate.children[1].lastElementChild.disabled = true);
 
     // --- buttons
-    document.querySelector('.proxy-head button[data-i18n="add"]').addEventListener('click', e => {
-      const [pxy, title] = this.addProxy();
-      e.ctrlKey ? this.proxyDiv.prepend(pxy) : this.proxyDiv.append(pxy);
-      pxy.open = true;
-      pxy.draggable = false;
-      title.focus();
-    });
+    document.querySelector('.proxy-head button[data-i18n="add"]')
+      .addEventListener('click', e => {
+        const [pxy, title] = this.addProxy();
+        e.ctrlKey ? this.proxyDiv.prepend(pxy) : this.proxyDiv.append(pxy);
+        pxy.open = true;
+        pxy.draggable = false;
+        title.focus();
+      });
 
     // used to find proxy
     this.proxyCache = {};
@@ -34,7 +36,12 @@ export class Proxies {
     Log.proxyCache = this.proxyCache;
 
     // import pattern from log.js
-    window.addEventListener('importPatternCustom', e => this.importPatternCustom(e));
+    window.addEventListener('importPatternCustom', e =>
+      this.importPatternCustom(e));
+
+    // sort collator
+    this.collator =
+      new Intl.Collator(undefined, {numeric: true, sensitivity: 'base'});
   }
 
   // pref references the same object in the memory and its value gets updated
@@ -66,9 +73,22 @@ export class Proxies {
     down.addEventListener('click', () => pxy.nextElementSibling?.after(pxy));
 
     // proxy data
-    const [title, hostname, type, port, cc, username, city, passwordSpan,
-      colorSpan, pacSpan, proxyDNS] = [...proxyBox.children].filter((e, i) => i % 2);
-    title.addEventListener('change', e => sumTitle.textContent = e.target.value);
+    const [
+      title,
+      hostname,
+      type,
+      port,
+      cc,
+      username,
+      city,
+      passwordSpan,
+      colorSpan,
+      pacSpan,
+      proxyDNS,
+    ] = [...proxyBox.children].filter((e, i) => i % 2);
+
+    title.addEventListener('change', e =>
+      sumTitle.textContent = e.target.value);
 
     const [pac, storeLocallyLabel, view] = pacSpan.children;
 
@@ -82,7 +102,7 @@ export class Proxies {
       switch (true) {
         case ['flag', 'hostname', 'port'].some(i => data[i]):
           sumTitle.textContent = elem.textContent;
-          title.value ||= elem.textContent;                                         // check feature requests
+          title.value ||= elem.textContent;
           data.flag && (flag.textContent = data.flag);
           data.hostname && (hostname.value = data.hostname);
           data.port && (port.value = data.port);
@@ -90,21 +110,22 @@ export class Proxies {
 
         default:
           flag.textContent = Flag.get(cc.value);
-        }
+      }
     });
 
     cc.addEventListener('change', () => flag.textContent = Flag.get(cc.value));
     Toggle.password(passwordSpan.children[1]);
 
     // random color
-    const color = item?.color || Color.getRandom();
+    const color = item?.color || App.getRandomColor();
     summary.style.borderLeftColor = color;
     const [colorInput, colorButton] = colorSpan.children;
     colorInput.value = color;
-    colorInput.addEventListener('change', e => summary.style.borderLeftColor = e.target.value);
+    colorInput.addEventListener('change', e =>
+      summary.style.borderLeftColor = e.target.value);
 
     colorButton.addEventListener('click', e => {
-      e.target.previousElementSibling.value = Color.getRandom();
+      e.target.previousElementSibling.value = App.getRandomColor();
       summary.style.borderLeftColor = e.target.previousElementSibling.value;
     });
 
@@ -118,14 +139,39 @@ export class Proxies {
     });
 
     // ---patterns
-    pxy.querySelector('button[data-i18n="add|title"]').addEventListener('click', e => {
-      const elem = this.addPattern();
-      e.ctrlKey ? patternBox.prepend(elem) : patternBox.append(elem);
-      elem.children[4].focus();
-    });
-    pxy.querySelector('input[type="file"]').addEventListener('change', e => this.importPattern(e, patternBox));
-    pxy.querySelector('button[data-i18n^="export"]').addEventListener('click', () =>
-      this.exportPattern(patternBox, title.value.trim() || hostname.value.trim()));
+    pxy.querySelector('button[data-i18n="add|title"]')
+      .addEventListener('click', e => {
+        const elem = this.addPattern();
+        e.ctrlKey ? patternBox.prepend(elem) : patternBox.append(elem);
+        elem.children[4].focus();
+      });
+    pxy.querySelector('input[type="file"]')
+      .addEventListener('change', e => this.importPattern(e, patternBox));
+    pxy.querySelector('button[data-i18n^="export"]')
+      .addEventListener('click', () => this.exportPattern(
+        patternBox,
+        title.value.trim() || hostname.value.trim()
+      ));
+
+    // sort title
+    pxy.querySelector('.pattern-head [data-i18n="title"]')
+      .addEventListener('click', e => {
+        const arr = [...patternBox.children].sort((a, b) =>
+          this.collator.compare(a.children[3].value, b.children[3].value));
+        e.target.classList.contains('up') && arr.reverse();
+        arr.forEach(i => patternBox.appendChild(i));
+        e.target.classList.toggle('up');
+      });
+
+    // sort pattern
+    pxy.querySelector('.pattern-head [data-i18n="pattern"]')
+      .addEventListener('click', e => {
+        const arr = [...patternBox.children].sort((a, b) =>
+          this.collator.compare(a.children[4].value, b.children[4].value));
+        e.target.classList.contains('up') && arr.reverse();
+        arr.forEach(i => patternBox.appendChild(i));
+        e.target.classList.toggle('up');
+      });
 
     // --- from add button
     if (!item) {
@@ -172,14 +218,16 @@ export class Proxies {
     item.tabProxy ||= [];
     item.include.forEach(i => patternBox.append(this.addPattern(i, 'include')));
     item.exclude.forEach(i => patternBox.append(this.addPattern(i, 'exclude')));
-    item.tabProxy.forEach(i => patternBox.append(this.addPattern(i, 'tabProxy')));
+    item.tabProxy
+      .forEach(i => patternBox.append(this.addPattern(i, 'tabProxy')));
     return pxy;
   }
 
   static addPattern(item, inc) {
     // --- make a blank pattern with all event listeners
     const div = this.patternTemplate.cloneNode(true);
-    const [quickAdd, include, type, title, pattern, active, test, del] = div.children;
+    const [quickAdd, include, type, title, pattern, active, test, del] =
+      div.children;
 
     quickAdd.addEventListener('change', e => {
       const opt = e.target.selectedOptions[0];
@@ -230,7 +278,8 @@ export class Proxies {
     const {host, data} = e.detail;
     if (!host || !data) { return; }
 
-    const patternBox = document.querySelector(`.pattern-box[data-host="${host}"]`);
+    const patternBox =
+      document.querySelector(`.pattern-box[data-host="${host}"]`);
     if (!patternBox) { return; }
 
     data.forEach(i => patternBox.append(this.addPattern(i, i.include)));
@@ -240,7 +289,8 @@ export class Proxies {
 
   static async importPattern(e, patternBox) {
     const data = await FS.import(e);
-    Array.isArray(data) && data.forEach(i => patternBox.append(this.addPattern(i, i.include)));
+    Array.isArray(data) &&
+      data.forEach(i => patternBox.append(this.addPattern(i, i.include)));
   }
 
   static exportPattern(patternBox, title = '') {
@@ -260,7 +310,9 @@ export class Proxies {
 
     title &&= '_' + title;
     const data = JSON.stringify(arr, null, 2);
-    const filename = `${browser.i18n.getMessage('pattern')}${title}_${new Date().toISOString().substring(0, 10)}.json`;
+    const filename =
+      `${browser.i18n.getMessage('pattern')}${title}_` +
+      `${new Date().toISOString().substring(0, 10)}.json`;
     FS.writeFile({data, filename, saveAs: true, type: 'application/json'});
   }
 
@@ -288,7 +340,9 @@ export class Proxies {
 
     // --- populate values
     elem.querySelectorAll('[data-id]').forEach(i => {
-      Object.hasOwn(obj, i.dataset.id) && (obj[i.dataset.id] = i.type === 'checkbox' ? i.checked : i.value.trim());
+      if (Object.hasOwn(obj, i.dataset.id)) {
+        obj[i.dataset.id] = i.type === 'checkbox' ? i.checked : i.value.trim();
+      }
     });
 
     // --- check type: http | https | socks4 | socks5 | quic | pac | direct
@@ -332,7 +386,9 @@ export class Proxies {
       const storeLocally = elem.querySelector('.pac input[type="checkbox"]');
       if (storeLocally.checked) {
         const str = await PAC.get(obj.pac);
-        /function\s+FindProxyForURL\s*\(/.test(str) && (obj.pacString = str.trim());
+        if (/function\s+FindProxyForURL\s*\(/.test(str)) {
+          obj.pacString = str.trim();
+        }
       }
     }
 

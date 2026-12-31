@@ -1,4 +1,28 @@
 /* ---------- alternative themes ---------- */
+/* ----- shared resets ----- */
+:root[class]:not([class=""]) {
+  /* buttons */
+  .flat {
+    color: inherit;
+    background-color: var(--bg);
+    border: 1px solid var(--border);
+
+    &:hover {
+      background-color: var(--hover);
+    }
+  }
+
+  /* popup.html */
+  footer button {
+    color: inherit;
+    background-color: var(--bg-alt);
+
+    &:hover {
+      background-color: var(--hover);
+    }
+  }
+}
+/* ----- /shared resets ----- */
 
 /* ----- moonlight ----- */
 :root.moonlight {
@@ -10,27 +34,30 @@
   --nav-color: var(--color);
 
   --tr: light-dark(#f5f5f5, #555);
-
-  .flat {
-    color: inherit;
-    background-color: var(--bg);
-    border: 1px solid var(--border);
-
-    &:hover {
-      background-color: var(--hover);
-    }
-  }
-
-  footer button {
-    color: inherit;
-    background-color: var(--bg-alt);
-
-    &:hover {
-      background-color: var(--hover);
-    }
-  }
 }
 /* ----- /moonlight ----- */
+
+/* ----- blue-moon ----- */
+:root.blue-moon {
+  --bg: light-dark(#fff, #101828);
+  --body-bg: light-dark(#f7f6fb, #1d2939);
+  --bg-alt: light-dark(#f7f6fb, #1d2939);
+
+  --nav-bg: light-dark(#e4e4f4, #000);
+  --nav-hover: var(--hover);
+  --nav-color: var(--color);
+
+  --tr: light-dark(#f7f6fb, #1d2939);
+  --link: light-dark(#4b32c3, #b7b7ff);
+  --hover: light-dark(#eae8f2, #345);
+  --border: light-dark(#d8dee9, #475467);
+  --selected: light-dark(#fec8, #234);
+
+  section.log th {
+    background-color: #456;
+  }
+}
+/* ----- /blue-moon ----- */
 
 /* ----- alt ----- */
 :root.alt {

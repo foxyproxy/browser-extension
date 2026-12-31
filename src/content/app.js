@@ -28,11 +28,14 @@ export class App {
   // getURL: moz-extension: | chrome-extension: | safari-web-extension:
   static firefox = browser.runtime.getURL('').startsWith('moz-extension:');
   static android = navigator.userAgent.includes('Android');
-  static basic = browser.runtime.getManifest().name === browser.i18n.getMessage('extensionNameBasic');
+  static basic =
+    browser.runtime.getManifest().name ===
+    browser.i18n.getMessage('extensionNameBasic');
 
   // ---------- user preferences ---------------------------
   // not syncing mode & sync (to have a choice), data (will be broken into parts)
-  static syncProperties = Object.keys(pref).filter(i => !['mode', 'sync', 'data'].includes(i));
+  static syncProperties =
+    Object.keys(pref).filter(i => !['mode', 'sync', 'data'].includes(i));
 
   static defaultPref = JSON.stringify(pref);
 
@@ -50,7 +53,11 @@ export class App {
   // Add support for SVG images in Web Notifications API -> CH107
   // https://bugs.chromium.org/p/chromium/issues/detail?id=1353252
   // svg broken from bg service worker
-  static notify(message, title = browser.i18n.getMessage('extensionName'), id = '') {
+  static notify(
+    message,
+    title = browser.i18n.getMessage('extensionName'),
+    id = ''
+  ) {
     browser.notifications.create(id, {
       type: 'basic',
       iconUrl: '/image/icon48.png',
@@ -64,6 +71,19 @@ export class App {
   }
 
   static allowedTabProxy(url) {
-    return /^https?:\/\/.+|^about:(blank|newtab|privatebrowsing|home)$/.test(url);
+    return /^https?:\/\/.+|^about:(blank|newtab|privatebrowsing|home)$/.test(
+      url
+    );
+  }
+
+  static getRandomColor() {
+    return '#' +
+      Math.floor(Math.random() * 16777215).toString(16).padStart(6, "0");
+  }
+
+  // check for Proxy by Pattern mode
+  static hasActivePattern(p) {
+    return p.data.some(i =>
+      i.active && (i.include[0] || i.exclude[0] || i.tabProxy?.[0]));
   }
 }

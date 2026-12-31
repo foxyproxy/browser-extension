@@ -11,23 +11,27 @@ export class Tester {
 
     // convert generated HTML to plaintext
     this.pre.addEventListener('input', e => {
-      if ((e.data || e.inputType === 'insertFromPaste') && this.pre.matches('.tested')) {
+      if (
+        (e.data || e.inputType === 'insertFromPaste') &&
+        this.pre.matches('.tested')
+      ) {
         [...this.pre.children].forEach(i => i.replaceWith(i.textContent));
         this.pre.classList.remove('tested');
       }
     });
 
-    document.querySelector('.tester button[data-i18n="back"]').addEventListener('click', () => this.back());
-    document.querySelector('.tester button[data-i18n="test"]').addEventListener('click', () => this.process());
-    document.querySelector('.tester button.proxyByPatterns').addEventListener('click', () => this.processURL());
+    document.querySelector('.tester button[data-i18n="back"]')
+      .addEventListener('click', () => this.back());
+    document.querySelector('.tester button[data-i18n="test"]')
+      .addEventListener('click', () => this.process());
+    document.querySelector('.tester button.proxyByPatterns')
+      .addEventListener('click', () => this.processURL());
   }
 
   static process() {
     this.pattern.value = this.pattern.value.trim();
     const str = this.pre.textContent.trim();
-    if (!this.pattern.value || !str) {
-      return;
-    }
+    if (!this.pattern.value || !str) { return; }
 
     // validate pattern
     const valid = Pattern.validate(this.pattern.value, this.select.value, true);
@@ -71,20 +75,23 @@ export class Tester {
     if (!url || !this.url.checkValidity()) { return; }
 
     let {data} = await browser.storage.local.get({data: []});
-    data = data.filter(i => i.active && !i.pac && (i.include[0] || i.exclude[0] || i.tabProxy?.[0])).map(item => {
-      item.tabProxy ||= [];
-      return {
-        type: item.type,
-        hostname: item.hostname,
-        port: item.port,
-        title: item.title,
-        include: item.include.filter(i => i.active),
-        exclude: item.exclude.filter(i => i.active),
-        tabProxy: item.tabProxy.filter(i => i.active),
-      };
-    });
+    data = data.filter(i =>
+      i.active && !i.pac && (i.include[0] || i.exclude[0] || i.tabProxy?.[0]))
+      .map(item => {
+        item.tabProxy ||= [];
+        return {
+          type: item.type,
+          hostname: item.hostname,
+          port: item.port,
+          title: item.title,
+          include: item.include.filter(i => i.active),
+          exclude: item.exclude.filter(i => i.active),
+          tabProxy: item.tabProxy.filter(i => i.active),
+        };
+      });
 
-    const match = arr => arr.find(i => new RegExp(Pattern.get(i.pattern, i.type), 'i').test(url));
+    const match = arr =>
+      arr.find(i => new RegExp(Pattern.get(i.pattern, i.type), 'i').test(url));
 
     let arr = [];
 
@@ -110,7 +117,10 @@ export class Tester {
     const p2 = Math.max(...arr.map(i => i[2].length)) + n;
 
     // undefined or null is converted to an empty string in  join()
-    arr = arr.map(i => [i[0].padEnd(p0, ' '), i[1].padEnd(w, ' '), i[2].padEnd(p2, ' '), i[3]].join('').trim());
+    arr = arr.map(i =>
+      [i[0].padEnd(p0, ' '), i[1].padEnd(w, ' '), i[2].padEnd(p2, ' '), i[3]]
+        .join('').trim()
+    );
     this.pre2.textContent = arr.join('\n');
   }
 }

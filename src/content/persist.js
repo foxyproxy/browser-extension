@@ -7,7 +7,8 @@
 class Persist {
 
   static {
-    browser.webRequest.onBeforeRequest.addListener(() => this.set(), {urls: ['<all_urls>']});
+    browser.webRequest.onBeforeRequest
+      .addListener(() => this.set(), {urls: ['<all_urls>']});
 
     this.set();
   }
@@ -15,6 +16,7 @@ class Persist {
   static set() {
     // clear the previous interval & set a new one
     clearInterval(this.interval);
-    this.interval = setInterval(() => browser.runtime.getPlatformInfo(), 25_000);
+    this.interval =
+      setInterval(() => browser.runtime.getPlatformInfo(), 25_000);
   }
 }

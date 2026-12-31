@@ -8,9 +8,10 @@ class Show {
     basic && document.body.classList.add('basic');
     !firefox && document.body.classList.add('chrome');
 
-    document.querySelector('img[src="../image/icon.svg"]')?.addEventListener('click', () => {
-      basic && document.body.classList.toggle('basic');
-      !firefox && document.body.classList.toggle('chrome');
-    });
+    document.querySelector('img[src="../image/icon.svg"]')
+      ?.addEventListener('click', () => {
+        basic && document.body.classList.toggle('basic');
+        !firefox && document.body.classList.toggle('chrome');
+      });
   }
 }

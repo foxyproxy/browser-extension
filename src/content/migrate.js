@@ -27,7 +27,6 @@
 
 import {App} from './app.js';
 import {Pattern} from './pattern.js';
-import {Color} from './color.js';
 // import {FS} from './fs.js';
 
 /*
@@ -51,7 +50,13 @@ export class Migrate {
       await browser.storage.local.set(pref);
     }
     // 8.1 remove globalExcludeWildcard, globalExcludeRegex (from 8.0)
-    const keys = ['showPatternProxy', 'obj', 'proxyDNS', 'globalExcludeWildcard', 'globalExcludeRegex'];
+    const keys = [
+      'showPatternProxy',
+      'obj',
+      'proxyDNS',
+      'globalExcludeWildcard',
+      'globalExcludeRegex',
+    ];
     keys.forEach(i => delete pref[i]);
     await browser.storage.local.remove(keys);
     await browser.storage.sync.remove(keys);
@@ -128,7 +133,7 @@ export class Migrate {
         // remove country, use CC in location.js
         cc: '',
         city: '',
-        color: item.color || Color.getRandom(),
+        color: item.color || App.getRandomColor(),
         pac: type === 'pac' ? item.configUrl : '',
         pacString: '',
         proxyDNS: true,
@@ -156,7 +161,8 @@ export class Migrate {
         !Pattern.validate(pat.pattern, pat.type) && (pat.active = false);
 
         // whitelist: Inclusive/Exclusive
-        p.whitelist === 'Inclusive' ? pxy.include.push(pat) : pxy.exclude.push(pat);
+        p.whitelist === 'Inclusive' ? pxy.include.push(pat) :
+          pxy.exclude.push(pat);
       });
 
       db.data.push(pxy);
@@ -191,7 +197,8 @@ export class Migrate {
     db.sync = !!pref.sync;
 
     // null value causes an error in hasOwn, direct proxies don't have 'address'
-    const data = Object.values(pref).filter(i => i && ['address', 'type'].some(p => Object.hasOwn(i, p)));
+    const data = Object.values(pref).filter(i =>
+      i && ['address', 'type'].some(p => Object.hasOwn(i, p)));
 
     // sort by index
     data.sort((a, b) => a.index - b.index);
@@ -212,7 +219,7 @@ export class Migrate {
         // remove country, use CC in location.js
         cc: i.cc || '',
         city: '',
-        color: i.color || Color.getRandom(),
+        color: i.color || App.getRandomColor(),
         // add PAC option
         pac: '',
         pacString: '',
@@ -250,7 +257,8 @@ export class Migrate {
 
         // convert wildcard all | http | https to v3 patterns
         i.pattern = i.type === 'wildcard' ?
-          this.convertWildcard(i.pattern, i.protocols) : this.convertRegEx(i.pattern, i.protocols);
+          this.convertWildcard(i.pattern, i.protocols) :
+          this.convertRegEx(i.pattern, i.protocols);
         // no longer needed
         delete i.protocols;
 
@@ -258,7 +266,10 @@ export class Migrate {
         !Pattern.validate(i.pattern, i.type) && (i.active = false);
 
         // convert v6-7 patterns to match pattern (v9.0)
-        if (i.type === 'wildcard' && Pattern.validMatchPattern(i.pattern + '*')) {
+        if (
+          i.type === 'wildcard' &&
+          Pattern.validMatchPattern(i.pattern + '*')
+        ) {
           i.type === 'match';
           i.pattern += '*';
         }

@@ -11,7 +11,8 @@ class ImportAccount {
     this.username = document.querySelector('.import-account #username');
     this.password = document.querySelector('.import-account #password');
     Toggle.password(this.password.nextElementSibling);
-    document.querySelector('.import-account button[data-i18n="import"]').addEventListener('click', () => this.process());
+    document.querySelector('.import-account button[data-i18n="import"]')
+      .addEventListener('click', () => this.process());
   }
 
   static async process() {
@@ -28,7 +29,9 @@ class ImportAccount {
       return;
     }
 
-    const options = [...document.querySelectorAll('.import-account .account-options select')].map(i => i.value);
+    const options =
+      [...document.querySelectorAll('.import-account .account-options select')]
+        .map(i => i.value);
     // Array(3) [ "https", "hostname", "alt" ]
     const url = options.includes('alt') ?
       'https://bilestoad.com/webservices/get-accounts.php' :
@@ -82,21 +85,23 @@ class ImportAccount {
     return fetch(url, {
       method: 'POST',
       headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-      body: `username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`,
+      body:
+        `username=${encodeURIComponent(username)}` +
+        `&password=${encodeURIComponent(password)}`,
     })
-    .then(r => r.json())
-    .then(data => {
-      if (!Array.isArray(data) || !data[0]?.hostname) {
-        App.notify(browser.i18n.getMessage('error'));
-        return;
-      }
+      .then(r => r.json())
+      .then(data => {
+        if (!Array.isArray(data) || !data[0]?.hostname) {
+          App.notify(browser.i18n.getMessage('error'));
+          return;
+        }
 
-      // import active accounts only
-      data = data.filter(i => i.active === 'true');
-      // sort by country
-      data.sort((a, b) => a.country.localeCompare(b.country));
-      return data;
-    })
-    .catch(e => App.notify(`fetch: ${e}`));
+        // import active accounts only
+        data = data.filter(i => i.active === 'true');
+        // sort by country
+        data.sort((a, b) => a.country.localeCompare(b.country));
+        return data;
+      })
+      .catch(e => App.notify(`fetch: ${e}`));
   }
 }

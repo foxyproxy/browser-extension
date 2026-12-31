@@ -3,8 +3,8 @@ import {App} from './app.js';
 export class Nav {
 
   static {
-    document.querySelectorAll('nav input[name="nav"]').forEach(i =>
-      this[i.parentElement.dataset.i18n] = i);
+    document.querySelectorAll('nav input[name="nav"]')
+      .forEach(i => this[i.parentElement.dataset.i18n] = i);
   }
 
   static get(pram = location.search.substring(1)) {
@@ -13,18 +13,21 @@ export class Nav {
 
   static {
     // help document
-    const help = document.querySelector('iframe[src="help.html"]').contentDocument;
+    const help =
+      document.querySelector('iframe[src="help.html"]').contentDocument;
 
     // --- data-link
     const helpLink = help.querySelector('.nav-link');
-    document.querySelectorAll('[data-link]').forEach(i => i.addEventListener('click', e => {
-      const {link} = e.target.dataset;
-      if (!link) { return; }
+    document.querySelectorAll('[data-link]')
+      .forEach(i => i.addEventListener('click', e => {
+        const {link} = e.target.dataset;
+        if (!link) { return; }
 
-      Nav.get('help');
-      helpLink.href = link;
-      helpLink.click();
-    }));
+        Nav.get('help');
+        helpLink.href = link;
+        helpLink.click();
+      })
+    );
 
     // --- Extension link in the Help
     // not for Firefox
@@ -35,7 +38,10 @@ export class Nav {
       const link = help.querySelector('.chrome-extension');
       link.style.display = 'unset';
       link.addEventListener('click', () =>
-        browser.tabs.create({url: 'chrome://extensions/?id=' + location.hostname}));
+        browser.tabs.create({
+          url: 'chrome://extensions/?id=' + location.hostname,
+        })
+      );
     }
 
     // --- openShortcutSettings FF137
@@ -44,7 +50,8 @@ export class Nav {
     if (!App.firefox || browser.commands?.openShortcutSettings) {
       shortcut.style.display = 'unset';
       shortcut.addEventListener('click', () =>
-        App.firefox ? browser.commands.openShortcutSettings() :
+        App.firefox ?
+          browser.commands.openShortcutSettings() :
           browser.tabs.create({url: 'chrome://extensions/shortcuts'})
       );
     }

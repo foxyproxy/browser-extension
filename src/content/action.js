@@ -1,5 +1,5 @@
 // import {Flag} from './flag.js';
-import {Location} from './location.js';
+import {countryCode} from './country-code.js';
 
 export class Action {
 
@@ -27,13 +27,15 @@ export class Action {
         break;
 
       default:
-        const item = pref.data.find(i => pref.mode === (i.type === 'pac' ? i.pac : `${i.hostname}:${i.port}`));
+        const item = pref.data.find(i =>
+          pref.mode === (i.type === 'pac' ? i.pac : `${i.hostname}:${i.port}`));
         if (item) {
           // Chrome 113-114 started having a bug showing unicode flags
           // const flag = Flag.get(item.cc);
           // const host = flag + ' ' + [item.hostname, item.port].filter(Boolean).join(':');
           const host = [item.hostname, item.port].filter(Boolean).join(':');
-          title = [item.title, host, item.city, Location.get(item.cc)].filter(Boolean).join('\n');
+          title = [item.title, host, item.city, countryCode[item.cc]]
+            .filter(Boolean).join('\n');
           // text = item.cc ? flag : item.hostname;
           text = item.title || item.hostname;
           color = item.color;

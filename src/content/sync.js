@@ -41,7 +41,8 @@ export class Sync {
     Object.keys(db).forEach(i => pref[i] = db[i]);
 
     // set data from storage.managed
-    Object.keys(result).forEach(i => Object.hasOwn(pref, i) && (pref[i] = result[i]));
+    Object.keys(result)
+      .forEach(i => Object.hasOwn(pref, i) && (pref[i] = result[i]));
     // set pref.managed to use in options.js, popup.js
     pref.managed = true;
     // no sync for storage.managed
@@ -53,7 +54,8 @@ export class Sync {
 
   static hasOldData(obj) {
     // FP v3 OR FP v7, null value causes an error
-    return Object.hasOwn(obj, 'settings') || Object.values(obj).some(i => i && Object.hasOwn(i, 'address'));
+    return Object.hasOwn(obj, 'settings') ||
+      Object.values(obj).some(i => i && Object.hasOwn(i, 'address'));
   }
 
   static async getSync(pref) {
@@ -64,14 +66,18 @@ export class Sync {
 
     // check sync from old version 3-7
     // (local has no data OR has old data) AND sync has old data
-    if ((!Object.keys(pref)[0] || this.hasOldData(pref)) && this.hasOldData(syncPref)) {
+    if (
+      (!Object.keys(pref)[0] || this.hasOldData(pref)) &&
+      this.hasOldData(syncPref)
+    ) {
       // set sync data to pref, to migrate next in background.js
       Object.keys(syncPref).forEach(i => pref[i] = syncPref[i]);
       return;
     }
 
     // convert object to array & filter proxies
-    const data = Object.values(syncPref).filter(i => Object.hasOwn(i, 'hostname'));
+    const data = Object.values(syncPref)
+      .filter(i => Object.hasOwn(i, 'hostname'));
 
     const obj = {};
     if (data[0] && !App.equal(pref.data, data)) {

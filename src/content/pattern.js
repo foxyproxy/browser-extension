@@ -4,10 +4,8 @@ export class Pattern {
   static validate(str, type, showError) {
     // --- match pattern
     if (type === 'match') {
-      if (this.validMatchPattern(str)) { return true; }
-
-      // not valid
-      return showError ? this.checkMatchPattern(str) : false;
+      return this.validMatchPattern(str) ? true :
+        showError ? this.checkMatchPattern(str) : false;
     }
 
     // --- wildcard & regex
@@ -34,7 +32,8 @@ export class Pattern {
     // no need to add scheme as search parameters are encoded url=https%3A%2F%2F
     // escape regular expression special characters, minus * ?
     return str.replace(/[.+^${}()|[\]\\]/g, '\\$&')
-      .replace(/^\*|\*$/g, '')                              // trim start/end *
+      // trim start/end *
+      .replace(/^\*|\*$/g, '')
       .replaceAll('*', '.*')
       .replaceAll('?', '.');
   }
@@ -46,8 +45,10 @@ export class Pattern {
 
     // escape regular expression special characters, minus *
     str = str.replace(/[.+?^${}()|[\]\\]/g, '\\$&')
-      .replace('*://', '[^:]+://')                          // convert * scheme
-      .replace('://*\\.', '://(.+\\.)?')                    // match domains & subdomains
+      // convert * scheme
+      .replace('*://', '[^:]+://')
+      // match domains & subdomains
+      .replace('://*\\.', '://(.+\\.)?')
       .replaceAll('*', '.*');
 
     // match pattern matches the whole URL
@@ -64,7 +65,8 @@ export class Pattern {
 
       case !['*', 'http', 'https', 'ws', 'wss'].includes(scheme):
         // "*" in scheme must be the only character | Unsupported scheme
-        const msg = scheme.includes('*') ? 'schemeError' : 'unsupportedSchemeError';
+        const msg = scheme.includes('*') ? 'schemeError' :
+          'unsupportedSchemeError';
         return browser.i18n.getMessage(msg);
 
       case host.substring(1).includes('*'):
@@ -115,8 +117,9 @@ export class Pattern {
       }
 
       // --- pattern
-      i = i.replaceAll('.', '\\.')                          // literal '.'
-        .replaceAll('*', '.*');                             // wildcard
+      // literal '.'
+      i = i.replaceAll('.', '\\.')
+        .replaceAll('*', '.*');
 
       // starting with '.'
       i.startsWith('\\.') && (i = '^[^:]+://.+' + i);

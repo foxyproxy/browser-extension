@@ -21,7 +21,7 @@
 import {App} from './app.js';
 import {Authentication} from './authentication.js';
 import {OnRequest} from './on-request.js';
-import {Location} from './location.js';
+import {countryCode} from './country-code.js';
 import {Pattern} from './pattern.js';
 import {Action} from './action.js';
 import {Commands} from './commands.js';
@@ -49,7 +49,8 @@ export class Proxy {
       case 'includeHost':
       case 'excludeHost':
         // proxy object reference to pref is lost in chrome when sent in sendMessage
-        const pxy = pref.data.find(i => i.active && host === `${i.hostname}:${i.port}`);
+        const pxy =
+          pref.data.find(i => i.active && host === `${i.hostname}:${i.port}`);
         this.includeHost(pref, pxy, tab, update);
         break;
 
@@ -87,13 +88,16 @@ export class Proxy {
     switch (true) {
       // no proxy, set to disable
       case !pref.data[0]:
+      // no active proxy
+      case !pref.data.some(i => i.active):
         pref.mode = 'disable';
         break;
 
-      // no include pattern, set proxy to the first entry
-      case pref.mode === 'pattern' && !pref.data.some(i => i.include[0] || i.exclude[0] || i.tabProxy?.[0]):
-        const pxy = pref.data[0];
-        pref.mode = pxy.type === 'pac' ? pxy.pac : `${pxy.hostname}:${pxy.port}`;
+      // no include pattern, set proxy to the first active entry
+      case pref.mode === 'pattern' && !App.hasActivePattern(pref):
+        const pxy = pref.data.find(i => i.active);
+        pref.mode =
+          pxy.type === 'pac' ? pxy.pac : `${pxy.hostname}:${pxy.port}`;
         break;
     }
 
@@ -118,10 +122,15 @@ export class Proxy {
     const iconOff = App.firefox ? '/image/icon-off.svg' : '/image/icon-off.png';
 
     // check if proxy.settings is controlled_by_this_extension
-    const control = ['controlled_by_this_extension', 'controllable_by_this_extension'].includes(conf.levelOfControl);
+    const control = [
+      'controlled_by_this_extension',
+      'controllable_by_this_extension',
+    ].includes(conf.levelOfControl);
     const path = control ? icon : iconOff;
     browser.action.setIcon({path});
-    !control && browser.action.setTitle({title: browser.i18n.getMessage('controlledByOtherExtensions')});
+    !control && browser.action.setTitle({
+      title: browser.i18n.getMessage('controlledByOtherExtensions'),
+    });
 
     // return null if Chrome and no control, allow Firefox to continue regardless
     // return !App.firefox && !control ? null : conf;
@@ -161,18 +170,18 @@ export class Proxy {
   // from popup.js
   static getIP() {
     fetch('https://getfoxyproxy.org/webservices/lookup.php')
-    .then(r => r.json())
-    .then(data => {
-      if (!Object.keys(data)) {
-        App.notify(browser.i18n.getMessage('error'));
-        return;
-      }
+      .then(r => r.json())
+      .then(data => {
+        if (!Object.keys(data)) {
+          App.notify(browser.i18n.getMessage('error'));
+          return;
+        }
 
-      const [ip, {cc, city}] = Object.entries(data)[0];
-      const text = [ip, city, Location.get(cc)].filter(Boolean).join('\n');
-      App.notify(text);
-    })
-    .catch(e => App.notify(`fetch: ${e}`));
+        const [ip, {cc, city}] = Object.entries(data)[0];
+        const text = [ip, city, countryCode[cc]].filter(Boolean).join('\n');
+        App.notify(text);
+      })
+      .catch(e => App.notify(`fetch: ${e}`));
   }
 }
 
@@ -261,7 +270,9 @@ class Chrome {
 
   static findProxy(pref, host = pref.mode) {
     return pref.data.find(i =>
-      i.active && i.type !== 'pac' && i.hostname && host === `${i.hostname}:${i.port}`);
+      i.active && i.type !== 'pac' &&
+      i.hostname && host === `${i.hostname}:${i.port}`
+    );
   }
 
   static async setIncognito(pref) {
@@ -270,7 +281,8 @@ class Chrome {
       return;
     }
 
-    const pxy = pref.container?.incognito && this.findProxy(pref, pref.container?.incognito);
+    const pxy = pref.container?.incognito &&
+      this.findProxy(pref, pref.container?.incognito);
     if (!pxy) {
       // unset incognito
       browser.proxy.settings.clear({scope: 'incognito_persistent'});
@@ -318,20 +330,26 @@ class Chrome {
     const [passthrough, net] = Pattern.getPassthrough(pref.passthrough);
 
     // filter data
-    let data = pref.data.filter(i => i.active && i.type !== 'pac' && i.hostname);
+    let data = pref.data.filter(i =>
+      i.active && i.type !== 'pac' && i.hostname);
     data = data.filter(i => i.include[0] || i.exclude[0]).map(item => {
       return {
         str: this.getProxyString(item),
-        include: item.include.filter(i => i.active).map(i => Pattern.get(i.pattern, i.type)),
-        exclude: item.exclude.filter(i => i.active).map(i => Pattern.get(i.pattern, i.type)),
+        include: item.include.filter(i => i.active)
+          .map(i => Pattern.get(i.pattern, i.type)),
+        exclude: item.exclude.filter(i => i.active)
+          .map(i => Pattern.get(i.pattern, i.type)),
       };
     });
 
     // add PAC rules from pacString
-    let pacData = pref.data.filter(i => i.active && i.type === 'pac' && i.pacString);
-    pacData = pacData.map((i, idx) => i.pacString.replace('FindProxyForURL', '$&' + idx) +
+    let pacData = pref.data.filter(i =>
+      i.active && i.type === 'pac' && i.pacString);
+    pacData = pacData.map((i, idx) => i.pacString
+      .replace('FindProxyForURL', '$&' + idx) +
 `\nconst find${idx} = FindProxyForURL${idx}(url, host);
-if (find${idx} !== 'DIRECT') { return find${idx}; }`).join('\n\n');
+if (find${idx} !== 'DIRECT') { return find${idx}; }`)
+      .join('\n\n');
     pacData &&= `\n${pacData}\n`;
 
     // https://developer.chrome.com/docs/extensions/reference/proxy/#type-PacScript
@@ -347,7 +365,8 @@ String.raw`function FindProxyForURL(url, host) {
   const passthrough = ${JSON.stringify(passthrough)};
   const net = ${JSON.stringify(net)};
   const match = array => array.some(i => new RegExp(i, 'i').test(url));
-  const inNet = () => net[0] && /^[\d.]+$/.test(host) && net.some(([ip, mask]) => isInNet(host, ip, mask));
+  const inNet = () => net[0] && /^[\d.]+$/.test(host) &&
+    net.some(([ip, mask]) => isInNet(host, ip, mask));
 
   if (match(passthrough) || inNet()) { return 'DIRECT'; }
   for (const proxy of data) {

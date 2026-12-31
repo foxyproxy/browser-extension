@@ -5,7 +5,8 @@ import {Popup} from './options-popup.js';
 class ProxyTest {
 
   static {
-    document.querySelector('.proxy-head button[data-i18n="test"]').addEventListener('click', () => this.selectOptions());
+    document.querySelector('.proxy-head button[data-i18n="test"]')
+      .addEventListener('click', () => this.selectOptions());
     this.popupProxy = document.querySelector('.popup select.popup-test-proxy');
     this.popupServer = document.querySelector('.popup select.popup-server');
     this.popupServer.addEventListener('change', () => this.process());
@@ -21,8 +22,15 @@ class ProxyTest {
     this.popupProxy.classList.add('on');
     this.popupServer.classList.add('on');
 
-    !App.firefox && Popup.show('On Chrome, proxy authentication must be done before starting the test');
-    Popup.show('Please select a proxy (or the first one will be selected) and then a server for the test\n');
+    !App.firefox &&
+      Popup.show(
+        'On Chrome, proxy authentication must be done before starting the test'
+      );
+
+    Popup.show(
+      'Please select a proxy (or the first one will be selected) ' +
+        'and then a server for the test\n'
+    );
   }
 
   static async process(e) {
@@ -85,7 +93,9 @@ class ProxyTest {
   // Issue 1185241: Support Promise as return value from runtime.onMessage callback
   static async setProxy(pref) {
     // await runtime.sendMessage resolves early on Chrome
-    App.firefox ? await this.sendMessage(pref) : await this.chromeSendMessage(pref);
+    App.firefox ?
+      await this.sendMessage(pref) :
+      await this.chromeSendMessage(pref);
   }
 
   static sendMessage(pref) {
@@ -114,7 +124,8 @@ class ProxyTest {
         Popup.show(`Your IP: ${e.proxyInfo.host || realIP}\n`);
         resolve();
       };
-      browser.webRequest.onBeforeRequest.addListener(listener, {urls: ['<all_urls>'], tabId: tab.id});
+      browser.webRequest.onBeforeRequest
+        .addListener(listener, {urls: ['<all_urls>'], tabId: tab.id});
       browser.tabs.update(tab.id, {url: this.server});
     });
   }
@@ -133,15 +144,19 @@ class ProxyTest {
   static async getIP() {
     // Chrome a network request timeouts at 300 seconds, while in Firefox at 90 seconds.
     // AbortSignal.timeout FF100, Ch124
-    return fetch(this.server, {cache: 'no-store', signal: AbortSignal.timeout(5000)})
-    .then(r => r.ok ? r.text() : this.response(r))
-    .then(text => {
-      // HTML response is not acceptable
-      const ip = text.includes('<') ? 'undefined' : text.trim();
-      Popup.show(`Your IP: ${ip}\n`);
-      return ip;
+    return fetch(this.server, {
+      cache: 'no-store',
+      signal:
+      AbortSignal.timeout(5000),
     })
-    .catch(e => Popup.show(`Your IP: undefined\nStatus: ${e}\n`));
+      .then(r => r.ok ? r.text() : this.response(r))
+      .then(text => {
+        // HTML response is not acceptable
+        const ip = text.includes('<') ? 'undefined' : text.trim();
+        Popup.show(`Your IP: ${ip}\n`);
+        return ip;
+      })
+      .catch(e => Popup.show(`Your IP: undefined\nStatus: ${e}\n`));
   }
 
   static response(r) {

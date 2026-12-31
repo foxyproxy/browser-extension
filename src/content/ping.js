@@ -4,7 +4,8 @@ import {Popup} from './options-popup.js';
 class Ping {
 
   static {
-    document.querySelector('.proxy-head button[data-i18n="ping"]').addEventListener('click', () => this.process());
+    document.querySelector('.proxy-head button[data-i18n="ping"]')
+      .addEventListener('click', () => this.process());
   }
 
   static async process() {
@@ -24,10 +25,15 @@ class Ping {
     data.forEach(i => {
       const t = performance.now();
       // IPv6 check
-      const hostname = i.hostname.includes(':') ? `[${i.hostname}]` : i.hostname;
+      const hostname =
+        i.hostname.includes(':') ? `[${i.hostname}]` : i.hostname;
       const host = `${hostname}:${parseInt(i.port)}`;
-      const url = i.pac || (i.type.startsWith('http') ? `${i.type}://${host}/` : `http://${host}/`);
-      const target = i.type.padEnd(pType) + (i.title || i.pac || host).padEnd(pHost);
+      const url = i.pac ||
+        (i.type.startsWith('http') ?
+          `${i.type}://${host}/` :
+          `http://${host}/`);
+      const target =
+        i.type.padEnd(pType) + (i.title || i.pac || host).padEnd(pHost);
 
       if (['direct'].includes(i.type)) {
         Popup.show(`${target}${dash}  ${i.type}`);
@@ -36,12 +42,17 @@ class Ping {
 
       // Chrome a network request timeouts at 300 seconds, while in Firefox at 90 seconds.
       // AbortSignal.timeout FF100, Ch124
-      fetch(url, {method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(5000)})
-      .then(r => {
-        const st = ![200, 400].includes(r.status) ? `  ${r.status} ${r.statusText}` : '';
-        Popup.show(`${target}${format(performance.now() - t)} ms${st}`);
+      fetch(url, {
+        method: 'HEAD',
+        cache: 'no-store',
+        signal: AbortSignal.timeout(5000),
       })
-      .catch(e => Popup.show(`${target}${dash}  ${e}`));
+        .then(r => {
+          const st = ![200, 400].includes(r.status) ?
+            `  ${r.status} ${r.statusText}` : '';
+          Popup.show(`${target}${format(performance.now() - t)} ms${st}`);
+        })
+        .catch(e => Popup.show(`${target}${dash}  ${e}`));
     });
   }
 }

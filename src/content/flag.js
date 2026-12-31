@@ -1,9 +1,10 @@
 // ---------- unicode flag ---------------------------------
 export class Flag {
 
-   static get(cc) {
+  static get(cc) {
     cc = /^[A-Z]{2}$/i.test(cc) && cc.toUpperCase();
-    return cc ? String.fromCodePoint(...[...cc].map(i => i.charCodeAt() + 127397)) : '🌎';
+    return cc ?
+      String.fromCodePoint(...[...cc].map(i => i.charCodeAt() + 127397)) : '🌎';
   }
 
   static show(i) {

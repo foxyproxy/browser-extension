@@ -23,7 +23,9 @@ export class Menus {
     if (!browser.contextMenus) { return; }
 
     // not for PAC, limit to 100
-    this.data = pref.data.filter(i => i.active && i.type !== 'pac').slice(0, 100);
+    this.data = pref.data
+      .filter(i => i.active && i.type !== 'pac')
+      .slice(0, 100);
 
     // https://source.chromium.org/chromium/chromium/src/+/main:chrome/common/extensions/api/context_menus.json
     // chrome.contextMenus not promise yet -> Uncaught TypeError: Cannot read properties of undefined (reading 'then')
@@ -47,11 +49,20 @@ export class Menus {
     this.contextMenus = [
       ...(allowedPattern ? [{id: 'includeHost', documentUrlPatterns}] : []),
       ...(allowedPattern ? [{id: 'excludeHost', documentUrlPatterns}] : []),
-      ...(allowedPattern && firefox ? [{id: 'sep', type: 'separator', documentUrlPatterns}] : []),
+      ...(allowedPattern && firefox ?
+          [{id: 'sep', type: 'separator', documentUrlPatterns}] : []),
       ...(firefox ? [{id: 'tabProxy'}] : []),
-      ...(firefox ? [{parentId: 'tabProxy', id: 'tabProxy' + this.data.length, title: '\u00A0'}] : []),
+      ...(firefox ? [{
+            parentId: 'tabProxy',
+            id: 'tabProxy' + this.data.length,
+            title: '\u00A0',
+          }] : []),
       ...(firefox ? [{id: 'containerProxy'}] : []),
-      ...(firefox ? [{parentId: 'containerProxy', id: 'containerProxy' + this.data.length, title: '\u00A0'}] : []),
+      ...(firefox ? [{
+            parentId: 'containerProxy',
+            id: 'containerProxy' + this.data.length,
+            title: '\u00A0',
+          }] : []),
       ...(firefox ? [{id: 'openLinkTabProxy', contexts: ['link']}] : []),
     ];
 

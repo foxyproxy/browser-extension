@@ -19,7 +19,7 @@
 
 import {App} from './app.js';
 import {Pattern} from './pattern.js';
-import {Location} from './location.js';
+import {countryCode} from './country-code.js';
 
 // ---------- Firefox proxy.onRequest API ------------------
 export class OnRequest {
@@ -44,7 +44,8 @@ export class OnRequest {
     this.tabProxyPattern = {};
 
     // cache keys, tabProxy & tabProxyPattern are not relevant at start-up
-    this.cacheKeys = ['mode', 'proxy', 'data', 'passthrough', 'net', 'container'];
+    this.cacheKeys =
+      ['mode', 'proxy', 'data', 'passthrough', 'net', 'container'];
 
     // --- Firefox only
     if (browser.proxy.onRequest) {
@@ -52,7 +53,8 @@ export class OnRequest {
       const cache = JSON.parse(localStorage.getItem('onRequest'));
       cache && this.cacheKeys.forEach(i => cache[i] && (this[i] = cache[i]));
 
-      browser.proxy.onRequest.addListener(e => this.process(e), {urls: ['<all_urls>']});
+      browser.proxy.onRequest
+        .addListener(e => this.process(e), {urls: ['<all_urls>']});
       // check Tab for tab proxy
       browser.tabs.onUpdated.addListener((...e) => this.onUpdated(...e));
       // remove redundant data from this.tabProxy and this.tabProxyPattern cache
@@ -67,41 +69,53 @@ export class OnRequest {
     [this.passthrough, , this.net] = Pattern.getPassthrough(pref.passthrough);
 
     // filter data
-    const data = pref.data.filter(i => i.active && i.type !== 'pac' && i.hostname);
+    const data = pref.data
+      .filter(i => i.active && i.type !== 'pac' && i.hostname);
 
     // --- single proxy (false|undefined|proxy object)
-    this.proxy = /:\d+[^/]*$/.test(pref.mode) && data.find(i => pref.mode === `${i.hostname}:${i.port}`);
+    this.proxy = /:\d+[^/]*$/.test(pref.mode) &&
+      data.find(i => pref.mode === `${i.hostname}:${i.port}`);
 
     // --- proxy by pattern
-    this.data = data.filter(i => i.include[0] || i.exclude[0] || i.tabProxy?.[0]).map(item => {
-      item.tabProxy ||= [];
-      return {
-        type: item.type,
-        hostname: item.hostname,
-        port: item.port,
-        username: item.username,
-        password: item.password,
-        // proxyDNS used in mode pattern or single proxy
-        proxyDNS: item.proxyDNS,
-        include: item.include.filter(i => i.active).map(i => Pattern.get(i.pattern, i.type)),
-        exclude: item.exclude.filter(i => i.active).map(i => Pattern.get(i.pattern, i.type)),
-        tabProxy: item.tabProxy.filter(i => i.active).map(i => Pattern.get(i.pattern, i.type)),
+    this.data = data
+      .filter(i => i.include[0] || i.exclude[0] || i.tabProxy?.[0])
+      .map(item => {
+        item.tabProxy ||= [];
+        return {
+          type: item.type,
+          hostname: item.hostname,
+          port: item.port,
+          username: item.username,
+          password: item.password,
+          // proxyDNS used in mode pattern or single proxy
+          proxyDNS: item.proxyDNS,
+          include: item.include.filter(i => i.active)
+            .map(i => Pattern.get(i.pattern, i.type)),
+          exclude: item.exclude.filter(i => i.active)
+            .map(i => Pattern.get(i.pattern, i.type)),
+          tabProxy: item.tabProxy.filter(i => i.active)
+            .map(i => Pattern.get(i.pattern, i.type)),
 
-        // used for setAction
-        title: item.title,
-        cc: item.cc,
-        city: item.city,
-        color: item.color,
-      };
-    });
+          // used for setAction
+          title: item.title,
+          cc: item.cc,
+          city: item.city,
+          color: item.color,
+        };
+      }
+    );
 
     // --- incognito/container proxy
     // reset container
     this.container = {};
     pref.container && Object.entries(pref.container).forEach(([key, val]) => {
       // prefix key: firefox-default | firefox-container-* | firefox-private (incognito key is used instead)
-      (key === 'default' || key.startsWith('container-')) && (key = 'firefox-' + key);
-      this.container[key] = val && data.find(i => val === `${i.hostname}:${i.port}`);
+      if (key === 'default' || key.startsWith('container-')) {
+        key = 'firefox-' + key;
+      }
+
+      this.container[key] =
+        val && data.find(i => val === `${i.hostname}:${i.port}`);
     });
 
     // mirror as this.tabProxy is lost in MV3 background unloading
@@ -172,8 +186,10 @@ export class OnRequest {
     if (e.type !== 'main_frame' || this.tabProxy[tabId]) { return; }
 
     const match = arr => arr.some(i => new RegExp(i, 'i').test(url));
-    const proxy = this.mode === 'pattern' && this.data.find(i => match(i.tabProxy));
-    proxy ? this.tabProxyPattern[tabId] = proxy : delete this.tabProxyPattern[tabId];
+    const proxy =
+      this.mode === 'pattern' && this.data.find(i => match(i.tabProxy));
+    proxy ? this.tabProxyPattern[tabId] = proxy :
+      delete this.tabProxyPattern[tabId];
 
     // also used in popup.js
     browser.storage.session.set({tabProxyPattern: this.tabProxyPattern});
@@ -194,7 +210,8 @@ export class OnRequest {
 
   static processProxy(e, proxy) {
     this.setAction(e, proxy);
-    const {type, hostname: host, port, username, password, proxyDNS} = proxy || {};
+    const {type, hostname: host, port, username, password, proxyDNS} =
+      proxy || {};
     if (!type || type === 'direct') { return {type: 'direct'}; }
 
     const auth = username && password && type.startsWith('http');
@@ -225,7 +242,8 @@ export class OnRequest {
       // https://searchfox.org/mozilla-central/source/toolkit/components/extensions/ProxyChannelFilter.sys.mjs#167
       // only for HTTP/HTTPS
       // use proxyAuthorizationHeader to reduce requests in webRequest.onAuthRequired
-      ...(auth && {proxyAuthorizationHeader: 'Basic ' + btoa(username + ':' + password)}),
+      ...(auth &&
+        {proxyAuthorizationHeader: 'Basic ' + btoa(username + ':' + password)}),
     };
 
     return response;
@@ -241,7 +259,12 @@ export class OnRequest {
     // 'beacon', 'csp_report', 'font', 'image', 'imageset', 'json', 'main_frame',
     // 'media', 'object', 'other', 'ping', 'script', 'speculative', 'stylesheet',
     // 'sub_frame', 'web_manifest', 'websocket', 'xml_dtd', 'xmlhttprequest', 'xslt'
-    if (e.type && !['main_frame', 'sub_frame', 'script', 'stylesheet'].includes(e.type)) { return; }
+    if (
+      e.type &&
+      !['main_frame', 'sub_frame', 'script', 'stylesheet'].includes(e.type)
+    ) {
+      return;
+    }
 
     // --- reset values
     let title = '';
@@ -251,7 +274,8 @@ export class OnRequest {
     // --- set proxy details
     if (item) {
       const host = [item.hostname, item.port].filter(Boolean).join(':');
-      title = [item.title, host, item.city, Location.get(item.cc)].filter(Boolean).join('\n');
+      title = [item.title, host, item.city, countryCode[item.cc]]
+        .filter(Boolean).join('\n');
       text = item.title || item.hostname;
       color = item.color;
     }
@@ -339,7 +363,8 @@ export class OnRequest {
     // not if tab proxy is set
     if (tab.id === -1 || this.tabProxy[tab.id]) { return; }
 
-    const pxy = tab.incognito ? this.container.incognito : this.container[tab.cookieStoreId];
+    const pxy = tab.incognito ? this.container.incognito :
+      this.container[tab.cookieStoreId];
     pxy && this.setAction({tabId: tab.id}, pxy);
   }
 }

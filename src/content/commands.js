@@ -62,7 +62,8 @@ export class Commands {
   }
 
   static findProxy(pref, host) {
-    return host && pref.data.find(i => i.active && host === `${i.hostname}:${i.port}`);
+    return host &&
+      pref.data.find(i => i.active && host === `${i.hostname}:${i.port}`);
   }
 
   static set(pref, mode) {

@@ -29,8 +29,8 @@ class Options {
 
   static {
     // submit button
-    document.querySelectorAll('button[type="submit"]').forEach(i =>
-      i.addEventListener('click', () => this.check()));
+    document.querySelectorAll('button[type="submit"]')
+      .forEach(i => i.addEventListener('click', () => this.check()));
 
     // keyboard Shortcut
     this.commands = document.querySelectorAll('.options .commands select');
@@ -40,9 +40,15 @@ class Options {
 
     // buttons
     document.querySelector('.options button[data-i18n="restoreDefaults"]')
-    .addEventListener('click', () => this.restoreDefaults());
+      .addEventListener('click', () => this.restoreDefaults());
 
-    this.init(['sync', 'autoBackup', 'theme', 'showPatternProxy', 'passthrough']);
+    this.init([
+      'sync',
+      'autoBackup',
+      'theme',
+      'showPatternProxy',
+      'passthrough',
+    ]);
   }
 
   static init(keys = Object.keys(pref)) {
@@ -79,7 +85,8 @@ class Options {
     const [separator] = passthrough.match(/[\s,;]+/) || ['\n'];
     // split into array, check if CIDR netmask, otherwise remove path
     const arr = passthrough.split(/[\s,;]+/).filter(Boolean)
-      .map(i => /[\d.]+\/\d+/.test(i) ? i : i.replace(/([a-z\d])\/[^\s,;]*/gi, '$1'));
+      .map(i =>
+        /[\d.]+\/\d+/.test(i) ? i : i.replace(/([a-z\d])\/[^\s,;]*/gi, '$1'));
     this.passthrough.value = [...new Set(arr)].join(separator);
     pref.passthrough = this.passthrough.value;
 
@@ -87,8 +94,8 @@ class Options {
     const data = [];
     const cache = {};
     // using for loop to be able to break early
-    for (const item of document.querySelectorAll('div.proxy-div details')) {
-      const pxy = await Proxies.getProxyDetails(item);
+    for (const i of document.querySelectorAll('div.proxy-div details')) {
+      const pxy = await Proxies.getProxyDetails(i);
       if (!pxy) { return; }
 
       data.push(pxy);
@@ -102,10 +109,12 @@ class Options {
     pref.data = data;
 
     // helper: remove if proxy is deleted or disabled
-    const checkSelect = i => i.value && !cache[i.value]?.active && (i.value = '');
+    const checkSelect = i =>
+      i.value && !cache[i.value]?.active && (i.value = '');
 
     // --- container proxy
-    const containerList = document.querySelectorAll('.options .container select');
+    const containerList =
+      document.querySelectorAll('.options .container select');
     const container = {};
     containerList.forEach(i => {
       checkSelect(i);
@@ -127,9 +136,11 @@ class Options {
     // get from storage in case it was changed while options page has been open
     let {mode} = await browser.storage.local.get({mode: 'disable'});
     switch (true) {
-      case pref.mode.includes('://') && !/:\d+$/.test(pref.mode) && !pref.data.some(i => i.active && i.type === 'pac' && mode === i.pac):
-      case pref.mode.includes(':') && !pref.data.some(i => i.active && i.type !== 'pac' && mode === `${i.hostname}:${i.port}`):
-      case pref.mode === 'pattern' && !pref.data.some(i => i.active && i.include[0]):
+      case pref.mode.includes('://') && !/:\d+$/.test(pref.mode) &&
+        !pref.data.some(i => i.active && i.type === 'pac' && mode === i.pac):
+      case pref.mode.includes(':') && !pref.data.some(i =>
+        i.active && i.type !== 'pac' && mode === `${i.hostname}:${i.port}`):
+      case pref.mode === 'pattern' && !App.hasActivePattern(pref):
         mode = 'disable';
         break;
     }
@@ -161,21 +172,21 @@ class Options {
 
     // save changes to sync
     browser.storage.sync.set(obj)
-    .then(() => {
-      // delete left-over proxies
-      browser.storage.sync.get()
-      .then(syncObj => {
-        // get & delete numerical keys that are equal or larger than data length, the rest are overwritten
-        const del = Object.keys(syncObj).filter(i => /^\d+$/.test(i) && i * 1 >= pref.data.length);
-        del[0] && browser.storage.sync.remove(del);
+      .then(() => {
+        // delete left-over proxies
+        browser.storage.sync.get().then(syncObj => {
+          // get & delete numerical keys that are equal or larger than data length, the rest are overwritten
+          const del = Object.keys(syncObj)
+            .filter(i => /^\d+$/.test(i) && i * 1 >= pref.data.length);
+          del[0] && browser.storage.sync.remove(del);
+        });
+      })
+      .catch(e => {
+        App.notify(`Sync: ${e}`);
+        // disabling sync option to avoid repeated errors
+        document.getElementById('sync').checked = false;
+        browser.storage.local.set({sync: false});
       });
-    })
-    .catch(e => {
-      App.notify(`Sync: ${e}`);
-      // disabling sync option to avoid repeated errors
-      document.getElementById('sync').checked = false;
-      browser.storage.local.set({sync: false});
-    });
   }
 
   static restoreDefaults() {
@@ -189,15 +200,16 @@ class Options {
     // create proxy option
     const docFrag = document.createDocumentFragment();
     // filter out PAC, limit to 50
-    pref.data.filter(i => i.active && i.type !== 'pac').slice(0, 50).forEach(i => {
-      const flag = Flag.get(i.cc);
-      const value = `${i.hostname}:${i.port}`;
-      const opt = new Option(flag + ' ' + (i.title || value), value);
-      // supported on Chrome, not on Firefox
-      // opt.style.color = item.color;
+    pref.data.filter(i => i.active && i.type !== 'pac').slice(0, 50)
+      .forEach(i => {
+        const flag = Flag.get(i.cc);
+        const value = `${i.hostname}:${i.port}`;
+        const opt = new Option(flag + ' ' + (i.title || value), value);
+        // supported on Chrome, not on Firefox
+        // opt.style.color = item.color;
 
-      docFrag.append(opt.cloneNode(true));
-    });
+        docFrag.append(opt.cloneNode(true));
+      });
 
     return docFrag;
   }
@@ -215,12 +227,14 @@ class Options {
       this.containerSelect.append(docFrag.cloneNode(true));
 
       // add custom containers, sort by number
-      const list = [...document.querySelectorAll('.options .container select')].map(i => i.name);
+      const list = [...document.querySelectorAll('.options .container select')]
+        .map(i => i.name);
       Object.keys(pref.container).filter(i => !list.includes(i)).sort()
         .forEach(i => this.addContainer(i.substring(10)));
     }
 
-    const containerList = document.querySelectorAll('.options .container select');
+    const containerList =
+      document.querySelectorAll('.options .container select');
 
     // reset
     this.clearSelect(containerList);
@@ -237,7 +251,8 @@ class Options {
     });
 
     // help fill log select elements
-    document.querySelectorAll('.popup select:not(.popup-server)').forEach(i => i.append(docFrag.cloneNode(true)));
+    document.querySelectorAll('.popup select:not(.popup-server)')
+      .forEach(i => i.append(docFrag.cloneNode(true)));
   }
 
   static clearSelect(elem) {
@@ -256,7 +271,8 @@ class Options {
       document.querySelector('.options .container template').content.children;
 
     this.containerButton = document.querySelector('.options .container button');
-    this.containerButton.addEventListener('click', () => this.addContainer(prompt(browser.i18n.getMessage('addContainerPrompt'))));
+    this.containerButton.addEventListener('click', () =>
+      this.addContainer(prompt(browser.i18n.getMessage('addContainerPrompt'))));
   }
 
   static addContainer(n) {
@@ -272,46 +288,54 @@ class Options {
   }
 
   static hasContainer(n) {
-    return document.querySelector(`.options .container select[name="container-${n}"]`);
+    return document
+      .querySelector(`.options .container select[name="container-${n}"]`);
   }
 }
 // ---------- /options -------------------------------------
 
 // ---------- import from url ------------------------------
-document.querySelector('.import-from-url button').addEventListener('click', async e => {
-  const input = e.target.previousElementSibling;
-  const url = input.value.trim();
-  if (!url) { return; }
+document.querySelector('.import-from-url button')
+  .addEventListener('click', async e => {
+    const input = e.target.previousElementSibling;
+    const url = input.value.trim();
+    if (!url) { return; }
 
-  Spinner.show();
-  const data = await fetch(url).then(r => r.json()).catch(e => alert(`fetch: ${e}`));
-  Spinner.hide();
-  if (!data) { return; }
+    Spinner.show();
+    const data = await fetch(url).then(r => r.json())
+      .catch(e => alert(`fetch: ${e}`));
+    Spinner.hide();
+    if (!data) { return; }
 
-  Object.keys(pref).forEach(i => Object.hasOwn(data, i) && (pref[i] = data[i]));
-  // set options after the pref update, update page display, show Proxy tab
-  Options.process();
-  Proxies.process(pref);
-  Nav.get('proxies');
-});
+    Object.keys(pref)
+      .forEach(i => Object.hasOwn(data, i) && (pref[i] = data[i]));
+    // set options after the pref update, update page display, show Proxy tab
+    Options.process();
+    Proxies.process(pref);
+    Nav.get('proxies');
+  });
 // ---------- /import from url -----------------------------
 
 // ---------- import older preferences ---------------------
-document.querySelector('.import-from-older input').addEventListener('change', async e => {
-  let data = await FS.import(e);
-  if (!data) { return; }
+document.querySelector('.import-from-older input')
+  .addEventListener('change', async e => {
+    let data = await FS.import(e);
+    if (!data) { return; }
 
-  data = Object.hasOwn(data, 'settings') ? Migrate.convert3(data) : Migrate.convert7(data);
-  Object.keys(pref).forEach(i => Object.hasOwn(data, i) && (pref[i] = data[i]));
-  // set options after the pref update, update page display, show Proxy tab
-  Options.process();
-  Proxies.process(pref);
-  Nav.get('proxies');
-});
+    data = Object.hasOwn(data, 'settings') ? Migrate.convert3(data) :
+      Migrate.convert7(data);
+    Object.keys(pref)
+      .forEach(i => Object.hasOwn(data, i) && (pref[i] = data[i]));
+    // set options after the pref update, update page display, show Proxy tab
+    Options.process();
+    Proxies.process(pref);
+    Nav.get('proxies');
+  });
 // ---------- /import older preferences --------------------
 
 // ---------- import/export preferences --------------------
-document.getElementById('export').addEventListener('click', () => FS.export(pref, true));
+document.getElementById('export')
+  .addEventListener('click', () => FS.export(pref, true));
 document.getElementById('file').addEventListener('change', e => {
   FS.import(e).then(data => {
     if (!data) { return; }

@@ -37,7 +37,9 @@ class BulkEdit {
     const t = this.getNumber('t1') || this.getNumber('s1');
     if (!t) { return; }
 
-    const elem = document.querySelector(`details.proxy:nth-of-type(${t}) .pattern-row:nth-of-type(${n})`);
+    const elem = document.querySelector(
+      `details.proxy:nth-of-type(${t}) .pattern-row:nth-of-type(${n})`
+    );
     if (elem) {
       elem.classList.add('t2');
       elem.closest('details').open = true;
@@ -88,7 +90,12 @@ class BulkEdit {
         const ref = id.substring(4);
         if (ref === 'type') {
           s2 = s2.toLowerCase();
-          if (!['http', 'https', 'socks4', 'socks5', 'quic', 'pac', 'direct'].includes(s2)) { break; }
+          if (
+            !['http', 'https', 'socks4', 'socks5', 'quic', 'pac', 'direct']
+              .includes(s2)
+          ) {
+            break;
+          }
         }
 
         document.querySelectorAll(`[data-id="${ref}"]`).forEach(i =>
@@ -105,14 +112,15 @@ class BulkEdit {
     if (!elem.length) { return; }
 
     const div = document.querySelector('.proxy-div');
-    const collator = new Intl.Collator(undefined, {numeric: true, sensitivity: 'base'});
+    const collator =
+      new Intl.Collator(undefined, {numeric: true, sensitivity: 'base'});
     elem.sort((a, b) => collator.compare(a.value, b.value))
-    .forEach(i => div.appendChild(i.closest('details')));
+      .forEach(i => div.appendChild(i.closest('details')));
   }
 
   static reset() {
-    document.querySelectorAll('details.proxy:is(.t1, .s1), .pattern-row.t2').forEach(i =>
-      i.classList.remove('t1', 't2', 's1'));
+    document.querySelectorAll('details.proxy:is(.t1, .s1), .pattern-row.t2')
+      .forEach(i => i.classList.remove('t1', 't2', 's1'));
   }
 
   static getProxies() {
@@ -131,7 +139,8 @@ class BulkEdit {
     n.forEach(i => {
       // check if number range e.g. 5-8
       const [a, b] = i.split('-');
-      b ? arr.push(...Array.from({length: b - a + 1}, (_, i) => (a * 1) + i)) : arr.push(a);
+      b ? arr.push(...Array.from({length: b - a + 1}, (_, i) => (a * 1) + i)) :
+        arr.push(a);
     });
 
     // map to index (-1), sort, remove duplicates
@@ -209,7 +218,8 @@ class BulkEdit {
 
     // filter target, map to elements
     const pat = [];
-    n.filter(i => i !== t1).forEach(i => p[i] && pat.push(...p[i].querySelectorAll('.pattern-row')));
+    n.filter(i => i !== t1)
+      .forEach(i => p[i] && pat.push(...p[i].querySelectorAll('.pattern-row')));
 
     const target = p[t1].querySelector('.pattern-box');
     const row = target.children?.[this.t2.value - 1];

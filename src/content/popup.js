@@ -1,5 +1,5 @@
 import {pref, App} from './app.js';
-import {Location} from './location.js';
+import {countryCode} from './country-code.js';
 import {Flag} from './flag.js';
 import './popup-filter.js';
 import './show.js';
@@ -12,8 +12,8 @@ await App.getPref();
 class Popup {
 
   static {
-    document.querySelectorAll('button').forEach(i =>
-      i.addEventListener('click', e => this.processButtons(e)));
+    document.querySelectorAll('button')
+      .forEach(i => i.addEventListener('click', e => this.processButtons(e)));
 
     // --- theme
     pref.theme && (document.documentElement.className = pref.theme);
@@ -25,9 +25,11 @@ class Popup {
 
     // --- Include/Exclude Host (not for storage.managed)
     this.includeHost = document.querySelector('select#includeHost');
-    !pref.managed && this.includeHost.addEventListener('change', e => this.includeExclude(e));
+    !pref.managed &&
+      this.includeHost.addEventListener('change', e => this.includeExclude(e));
     this.excludeHost = document.querySelector('select#excludeHost');
-    !pref.managed && this.excludeHost.addEventListener('change', e => this.includeExclude(e));
+    !pref.managed &&
+      this.excludeHost.addEventListener('change', e => this.includeExclude(e));
 
     // --- Tab Proxy (firefox only)
     this.tabProxy = document.querySelector('select#tabProxy');
@@ -36,7 +38,11 @@ class Popup {
 
       const {value, selectedOptions} = e.target;
       const proxy = value && this.proxyCache[selectedOptions[0].dataset.index];
-      browser.runtime.sendMessage({update: 'setTabProxy', proxy, tab: this.tab});
+      browser.runtime.sendMessage({
+        update: 'setTabProxy',
+        proxy,
+        tab: this.tab,
+      });
     });
 
     // --- Container Proxy (firefox only)
@@ -57,7 +63,8 @@ class Popup {
     const details = document.querySelector('details');
     // defaults to true
     details.open = localStorage.getItem('more') !== 'false';
-    details.addEventListener('toggle', () => localStorage.setItem('more', details.open));
+    details.addEventListener('toggle', () =>
+      localStorage.setItem('more', details.open));
 
     this.process();
   }
@@ -73,7 +80,7 @@ class Popup {
 
   static checkProxyByPatterns() {
     // check if there are patterns
-    if (!pref.data.some(i => i.active && (i.include[0] || i.exclude[0] || i.tabProxy?.[0]))) {
+    if (!App.hasActivePattern(pref)) {
       // hide option if there are no patterns
       this.list.classList.add('no-pattern');
       // show as disable
@@ -86,7 +93,8 @@ class Popup {
   static async process() {
     this.checkProxyByPatterns();
 
-    const labelTemplate = document.querySelector('template').content.firstElementChild;
+    const labelTemplate =
+      document.querySelector('template').content.firstElementChild;
     const docFrag = document.createDocumentFragment();
 
     pref.data.filter(i => i.active).forEach(i => {
@@ -96,7 +104,8 @@ class Popup {
       flag.textContent = Flag.show(i);
       title.textContent = i.title || i.hostname;
       port.textContent = !i.title ? i.port : '';
-      data.textContent = [i.city, Location.get(i.cc)].filter(Boolean).join(', ') || ' ';
+      data.textContent =
+        [i.city, countryCode[i.cc]].filter(Boolean).join(', ') || ' ';
       radio.value = i.type === 'direct' ? 'direct' : id;
       radio.checked = id === pref.mode;
       docFrag.append(label);
@@ -109,7 +118,8 @@ class Popup {
 
     // --- Add Hosts to select
     // used to find proxy, filter out PAC, limit to 100
-    this.proxyCache = pref.data.filter(i => i.active && i.type !== 'pac').slice(0, 100);
+    this.proxyCache =
+      pref.data.filter(i => i.active && i.type !== 'pac').slice(0, 100);
 
     this.proxyCache.forEach((i, index) => {
       const flag = Flag.show(i);
@@ -130,7 +140,10 @@ class Popup {
     [this.tab] = await browser.tabs.query({currentWindow: true, active: true});
 
     // --- show/hide selects
-    document.body.classList.toggle('not-http', !this.tab.url.startsWith('http'));
+    document.body.classList.toggle(
+      'not-http',
+      !this.tab.url.startsWith('http')
+    );
 
     // Check Tab proxy (Firefox only)
     if (App.firefox) {

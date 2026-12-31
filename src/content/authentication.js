@@ -18,9 +18,12 @@ export class Authentication {
 
     // webRequest.onAuthRequired is only called for HTTP and HTTPS/TLS proxy servers
     const urls = ['<all_urls>'];
-    browser.webRequest.onAuthRequired.addListener(e => this.process(e), {urls}, ['blocking']);
-    browser.webRequest.onCompleted.addListener(e => this.clearPending(e), {urls});
-    browser.webRequest.onErrorOccurred.addListener(e => this.clearPending(e), {urls});
+    browser.webRequest.onAuthRequired
+      .addListener(e => this.process(e), {urls}, ['blocking']);
+    browser.webRequest.onCompleted
+      .addListener(e => this.clearPending(e), {urls});
+    browser.webRequest.onErrorOccurred
+      .addListener(e => this.clearPending(e), {urls});
   }
 
   static init(data) {

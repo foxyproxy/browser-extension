@@ -360,11 +360,24 @@ div.proxy-box {
   background-color: var(--bg);
   padding: 0.2em;
 
-
-
   .plus {
     font-size: 1.2em;
     padding: 0.1em 0.8em;
+  }
+
+  span[data-i18n="title"],
+  span[data-i18n="pattern"]  {
+    cursor: pointer;
+
+    &::after {
+      content: ' ▼';
+      font-size: 0.7em;
+      color: var(--dim);
+    }
+
+    &.up::after {
+      content: ' ▲';
+    }
   }
 
   :nth-child(2) {

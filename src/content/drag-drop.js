@@ -24,7 +24,9 @@ class Drag {
     if (!this.target) { return; }
 
     const arr = [...this.proxyDiv.children];
-    arr.indexOf(e.target) > arr.indexOf(this.target) ? this.target.before(e.target) : this.target.after(e.target);
+    arr.indexOf(e.target) > arr.indexOf(this.target) ?
+      this.target.before(e.target) :
+      this.target.after(e.target);
     this.target = null;
   }
 }
