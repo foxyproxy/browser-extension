@@ -7,7 +7,7 @@
 
 [About (Changelog)](https://foxyproxy.github.io/browser-extension/src/content/about.html) | [Help](https://foxyproxy.github.io/browser-extension/src/content/help.html) | [Issues](https://github.com/foxyproxy/browser-extension/issues)
 
-This repository has the source code for the FoxyProxy browser extension versions 8.0 and above for *Firefox*, *Chrome*, and other Chromium-based browsers like *Edge*, *Chromium*, *Brave* and also Firefox for Android.
+This repository has the source code for the FoxyProxy Standard and Basic browser extensions versions 8.0 and above for *Firefox*, *Chrome*, and other Chromium-based browsers like *Edge*, *Chromium*, *Brave* and also Firefox for Android.
 
 Source code for [older versions](https://github.com/foxyproxy/firefox-extension).
 
