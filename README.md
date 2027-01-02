@@ -5,17 +5,15 @@
 [![ECMAScript](https://img.shields.io/badge/ECMAScript-2022_(ES13)-blue?logo=javascript)](https://262.ecma-international.org/13.0/index.html)
 
 
-
 [About (Changelog)](https://foxyproxy.github.io/browser-extension/src/content/about.html) | [Help](https://foxyproxy.github.io/browser-extension/src/content/help.html) | [Issues](https://github.com/foxyproxy/browser-extension/issues)
 
-After some years of stability, FoxyProxy has been updated to support Manifest Version 3 which is required by Chrome in order for extensions to be compatible with Chrome in 2024. We took advantage of this forced update to implement many feature requests and other changes that were requested over the years.
+This repository has the source code for the FoxyProxy browser extension versions 8.0 and above for *Firefox*, *Chrome*, and other Chromium-based browsers like *Edge*, *Chromium*, *Brave* and also Firefox for Android.
 
-FoxyProxy has been owned and developed consistently by the same team since 2006.
-
-The repository has the source code for version 8.0+  for *Firefox*, *Chrome*, and other Chromium-based browsers like *Chromium*, *Brave* and *Edge*.   
 Source code for [older versions](https://github.com/foxyproxy/firefox-extension).
 
-## Permissions
+FoxyProxy has been owned and developed consistently by the same few people since 2006.
+
+## Required Permissions
 
 - **Download files and read and modify the browser’s download history**: Used to save/export user preferences to file, for backup or sharing
 - **Display notifications to you**: Used to inform users (e.g. for errors)
@@ -118,7 +116,7 @@ No remote code is used in this extension.
 <table>
   <thead>
     <tr>
-      <th>version</th>
+      <th>FoxyProxy version</th>
       <th>Chrome/Edge</th>
       <th>Firefox</th>
       <th>Firefox for Android</th>
@@ -126,7 +124,7 @@ No remote code is used in this extension.
   </thead>
   <tbody>
     <tr>
-      <td>9.3 - </td>
+      <td>9.3 and above </td>
       <td>version 126<br><i>(released 2024-06-11)</i></td>
       <td colspan="2">version 128<br><i>(released 2024-07-09)</i></td>
     </tr>
